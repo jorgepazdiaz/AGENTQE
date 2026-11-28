@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.DS_Store
+
+# HU traídas de Jira/ADO y su historial: datos de la empresa, no se versionan.
+# Solo se versiona el ejemplo HU-001.
+backlog/*
+!backlog/HU-001.md
+history/*
+!history/.gitkeep
+specs/*
+!specs/.gitkeep
