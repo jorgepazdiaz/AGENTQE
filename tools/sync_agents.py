@@ -11,8 +11,14 @@ Destinos (GENERADOS, no editar a mano):
 
 Fuente: agents/*.md (frontmatter: name, description, tools) y context/*.md (frontmatter: load: always|manual).
 """
-import argparse, re
+import argparse, re, sys
 from pathlib import Path
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+except Exception:
+    pass
 
 ROOT = Path(__file__).resolve().parent.parent
 MARK = "<!-- GENERADO por tools/sync_agents.py - editar agents/ o context/, no este archivo -->"
