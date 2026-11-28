@@ -13,3 +13,5 @@ history/*
 !history/.gitkeep
 specs/*
 !specs/.gitkeep
+testcases/*
+!testcases/.gitkeep

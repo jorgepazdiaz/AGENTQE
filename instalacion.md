@@ -52,6 +52,18 @@ Usa un Personal Access Token: `JIRA_AUTH=bearer`, `JIRA_BASE_URL=https://jira.tu
    ADO_PROJECT=NombreDelProyecto
    ADO_PAT=<token>
    ```
+### Xray Cloud (para publicar casos de prueba)
+1. En Jira: *Apps → Xray → Settings → API Keys → Create API Key*; copia el Client Id y el Client Secret.
+2. Completa en `.env` (además de las credenciales de Jira):
+   ```
+   XRAY_CLIENT_ID=<id>
+   XRAY_CLIENT_SECRET=<secret>
+   XRAY_BASE_URL=https://xray.cloud.getxray.app    # EU: https://eu.xray.cloud.getxray.app
+   XRAY_PROJECT=NOVUS                              # proyecto donde se crean los Test (opcional)
+   ```
+3. Tu Jira debe tener el tipo de issue **Test** (lo crea Xray) y el tipo de enlace **Test**. Si los renombraste, ajusta `XRAY_TEST_ISSUETYPE` y `XRAY_LINK_TYPE`.
+4. La cuenta de Jira (email + token) necesita permiso para crear issues y enlaces en ese proyecto.
+
 ### Opcional
 `JIRA_AC_FIELD=customfield_XXXXX` si los criterios de aceptación están en un campo personalizado y no dentro de la descripción.
 
@@ -69,7 +81,7 @@ python3 tools/sync_agents.py
 Genera `.github/` (Copilot) y `.claude/` + `CLAUDE.md` (Claude Code) a partir de `agents/` y `context/`. Repite este paso cada vez que edites esas carpetas.
 
 ## 7. Usar los agentes
-**GitHub Copilot (VS Code):** abre la carpeta, abre Copilot Chat, elige modo **Agent** y escribe `/analizar-hu`, `/traer-hu`, `/generar-spec`, `/revisar-spec`, `/plan-qa` o `/flujo-completo`. También puedes elegir un agente (`hu-analyst`, etc.) en el selector.
+**GitHub Copilot (VS Code):** abre la carpeta, abre Copilot Chat, elige modo **Agent** y escribe `/analizar-hu`, `/traer-hu`, `/generar-spec`, `/revisar-spec`, `/estrategia-qa`, `/revisar-qa`, `/disenar-casos`, `/publicar-xray` o `/flujo-completo`. También puedes elegir un agente (`hu-analyst`, etc.) en el selector.
 
 **Claude Code:** ejecuta `claude` en la carpeta del proyecto y pide, por ejemplo: *"Analiza backlog/PROJ-123.md con hu-analyst"*.
 
@@ -78,7 +90,7 @@ Flujo típico:
 2. Pedir el análisis → el agente consulta `history/` primero y devuelve ambigüedades, CA propuestos y preguntas para el PO.
 3. Registrar respuestas del PO: `python3 tools/history.py answer PROJ-123 Q1 "respuesta"`.
 4. Corregir la HU en Jira, volver a traerla y pedir el análisis: solo se evalúa lo que cambió.
-5. Con la HU lista (`python3 tools/history.py gate PROJ-123` devuelve 0): spec → revisión → plan QA.
+5. Con la HU lista: spec → revisión → **aprobación humana** (`history.py approve PROJ-123 spec --by "Nombre"`) → estrategia QA → aprobación → casos y data → aprobación → publicar en Xray (primero simulación, luego `--apply`). Ver README.
 
 ## 8. Solución de problemas
 | Síntoma | Causa probable | Solución |
@@ -90,6 +102,8 @@ Flujo típico:
 | `No se pudo conectar` | URL base errónea, VPN o proxy | Revisa `JIRA_BASE_URL` / `ADO_ORG_URL` y tu red |
 | Una clave `ADO-12` se trata como Azure DevOps | Prefijo ambiguo | Usa `--source jira` |
 | Copilot no muestra los agentes/prompts | No se sincronizó o falta modo Agent | Ejecuta `sync_agents.py` y recarga VS Code |
+| `catalog` dice `ERROR (catálogo de Xray NO consultado)` | Tipo de issue `Test` no existe o proyecto incorrecto | Revisa `XRAY_PROJECT` y `XRAY_TEST_ISSUETYPE` |
+| `publish` dice que la compuerta no está OK | Etapa sin aprobar o artefacto cambiado después de aprobar | Revisa y aprueba otra vez con `history.py approve` |
 | Error de herramientas en agentes de Copilot | Nombres de tools distintos en tu versión | Ajusta `COPILOT_TOOLS` en `tools/sync_agents.py` y sincroniza |
 
 ## 9. Seguridad

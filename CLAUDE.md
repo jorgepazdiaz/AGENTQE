@@ -3,7 +3,8 @@
 
 Proyecto de análisis de HU para QA. Responde siempre en español.
 
-- Flujo: HU → `hu-analyst` → (compuerta) → `spec-writer` → `spec-reviewer` → `qa-planner`. Detalle en `context/workflow.md`.
+- Flujo: HU → `hu-analyst` → `spec-writer` → `spec-reviewer` → `qa-strategist` → `qa-reviewer` → `test-case-designer` → `qa-reviewer` → `xray-publisher`, con aprobación humana entre etapas (`history.py approve`). Detalle en `context/workflow.md`.
+- Nunca apruebes en nombre del humano ni uses `--apply` al publicar sin su confirmación.
 - Traer HU de Jira/Azure DevOps: `python3 tools/fetch_hu.py <ID>` (credenciales en `.env`; **nunca** leas, imprimas ni pegues `.env`).
 - **Antes de analizar** una HU: `python3 tools/history.py lookup backlog/<ID>.md` y sigue `context/token-policy.md`.
 - Criterios y estándares al analizar/especificar: `context/hu-quality-criteria.md`, `context/qa-standards.md`.

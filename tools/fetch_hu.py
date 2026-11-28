@@ -14,6 +14,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import net  # noqa: E402
 from env import ROOT, load_env, need  # noqa: E402
 
 try:
@@ -45,15 +46,7 @@ def html_to_text(s):
 
 
 def http_json(url, headers):
-    req = urllib.request.Request(url, headers={**headers, "Accept": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        hint = {401: "credenciales inválidas o expiradas", 403: "sin permisos", 404: "no existe o sin acceso"}.get(e.code, "")
-        raise SystemExit(f"HTTP {e.code} en {urllib.parse.urlsplit(url).netloc}{urllib.parse.urlsplit(url).path} {hint}")
-    except urllib.error.URLError as e:
-        raise SystemExit(f"No se pudo conectar: {e.reason}")
+    return net.request_json("GET", url, headers)
 
 
 def block(title, body):
@@ -62,19 +55,14 @@ def block(title, body):
 
 # ---------- Jira ----------
 def jira_fetch(key, comments):
-    base, = need("JIRA_BASE_URL")
-    base = base.rstrip("/")
-    if os.environ.get("JIRA_AUTH", "basic") == "bearer":
-        auth = "Bearer " + need("JIRA_API_TOKEN")[0]
-    else:
-        email, tok = need("JIRA_EMAIL", "JIRA_API_TOKEN")
-        auth = "Basic " + base64.b64encode(f"{email}:{tok}".encode()).decode()
+    base = net.jira_base()
+    auth_headers = net.jira_headers()
     fields = ["summary", "description", "issuetype", "status", "priority", "labels", "components", "issuelinks"]
     ac = os.environ.get("JIRA_AC_FIELD")
     if ac: fields.append(ac)
     if comments: fields.append("comment")
     url = f"{base}/rest/api/2/issue/{urllib.parse.quote(key)}?fields={','.join(fields)}"
-    return http_json(url, {"Authorization": auth}), base
+    return http_json(url, auth_headers), base
 
 
 def jira_render(issue, base, ac_field=None, comments=False):

@@ -1,0 +1,21 @@
+{
+  "hu": "HU-XXX",
+  "technique_rationale": [
+    {"req": "REQ-1", "technique": "BVA", "why": "rango numérico 1.00–999999.99"}
+  ],
+  "cases": [
+    {
+      "id": "TC-HU-XXX-001",
+      "title": "Transferir el monto mínimo permitido",
+      "req": ["REQ-1"],
+      "technique": "BVA",
+      "priority": "High",
+      "given": ["el cliente tiene saldo suficiente en una cuenta en soles"],
+      "when": ["el cliente transfiere un monto de 1.00 en horario diferido"],
+      "then": ["la transferencia se programa correctamente"],
+      "data": {"monto": "1.00", "moneda": "PEN"},
+      "labels": ["pagos"],
+      "reuse": {"decision": "new", "key": null}
+    }
+  ]
+}

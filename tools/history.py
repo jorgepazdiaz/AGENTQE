@@ -10,7 +10,9 @@ Comandos:
   ask    <id> --file preguntas.json    agrega preguntas (sin duplicar) [{"text","blocking"}]
   answer <id> <Qn> "<respuesta>"       registra respuesta del PO
   questions <id> [--open]              lista preguntas
-  gate   <id>                          exit 0 si HU lista para especificar
+  gate   <id> [--for ETAPA]            exit 0 si se puede iniciar la etapa (spec|qa-plan|test-cases|publish)
+  approve <id> <etapa> --by NOMBRE     aprobación humana (spec|qa-plan|test-cases); caduca si cambia la HU o el artefacto
+  approvals <id>                       estado de aprobaciones (vigente/caducada)
   list                                 resumen de todas las HU
 Verdicts: READY | NEEDS_CLARIFICATION | NOT_READY
 """
@@ -26,6 +28,15 @@ except Exception:
 ROOT = Path(__file__).resolve().parent.parent
 HIST = ROOT / "history"
 VERDICTS = {"READY", "NEEDS_CLARIFICATION", "NOT_READY"}
+# Cadena de etapas con aprobación humana. Cada etapa exige vigentes las anteriores.
+STAGES = ["spec", "qa-plan", "test-cases"]
+STAGE_FILES = {
+    "spec": ["specs/{id}/requirements.md", "specs/{id}/design.md", "specs/{id}/tasks.md"],
+    "qa-plan": ["specs/{id}/qa-strategy.md"],
+    "test-cases": ["testcases/{id}/cases.json"],
+}
+STAGE_REVIEW = {"spec": "specs/{id}/review.md", "qa-plan": "specs/{id}/qa-review.md",
+                "test-cases": "testcases/{id}/review.md"}
 
 
 def norm(t): return re.sub(r"\s+", " ", t.strip().lower())
@@ -125,13 +136,95 @@ def cmd_questions(a):
     out(open_qs(m) if a.open else m["questions"])
 
 
-def cmd_gate(a):
-    m = load(a.id)
+def artifact_hash(stage, i):
+    """Hash del contenido de los archivos de la etapa (None si falta alguno)."""
+    h = hashlib.sha256()
+    for pat in STAGE_FILES[stage]:
+        f = ROOT / pat.format(id=i)
+        if not f.exists():
+            return None
+        h.update(f.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def review_verdict(stage, i):
+    f = ROOT / STAGE_REVIEW[stage].format(id=i)
+    if not f.exists():
+        return "missing"
+    txt = f.read_text(encoding="utf-8")
+    if re.search(r"Veredicto:?\**:?\s*\**\s*CHANGES_REQUESTED", txt): return "CHANGES_REQUESTED"
+    if re.search(r"Veredicto:?\**:?\s*\**\s*APPROVED", txt): return "APPROVED"
+    return "unknown"
+
+
+def stage_status(m, stage):
+    """('ok'|'missing'|'stale', detalle)"""
+    ap = m.get("approvals", {}).get(stage)
+    if not ap:
+        return "missing", f"etapa '{stage}' sin aprobar"
+    last = m["versions"][-1] if m["versions"] else None
+    if not last or ap["hu_hash"] != last["hash"]:
+        return "stale", f"'{stage}' caducó: la HU cambió después de aprobarse"
+    if ap["artifact_hash"] != artifact_hash(stage, m["id"]):
+        return "stale", f"'{stage}' caducó: el artefacto cambió después de aprobarse"
+    return "ok", ""
+
+
+def analysis_ready(m):
     last = m["versions"][-1] if m["versions"] else None
     pend = open_qs(m, blocking_only=True)
-    ok = bool(last) and last["verdict"] == "READY" and not pend
-    out({"id": a.id, "ready": ok, "verdict": last and last["verdict"], "blocking_open": pend})
-    sys.exit(0 if ok else 1)
+    return bool(last) and last["verdict"] == "READY" and not pend, last, pend
+
+
+def gate_check(m, target):
+    """Devuelve lista de motivos por los que NO se puede iniciar `target`."""
+    ok, last, pend = analysis_ready(m)
+    why = []
+    if not ok:
+        why.append(f"análisis no listo (veredicto={last and last['verdict']}, bloqueantes abiertas={len(pend)})")
+    upto = STAGES if target == "publish" else STAGES[:STAGES.index(target)]
+    for s in upto:
+        st, d = stage_status(m, s)
+        if st != "ok": why.append(d)
+    return why
+
+
+def cmd_gate(a):
+    m = load(a.id)
+    why = gate_check(m, a.target)
+    ok, last, pend = analysis_ready(m)
+    out({"id": a.id, "for": a.target, "ready": not why, "reasons": why,
+         "verdict": last and last["verdict"], "blocking_open": pend})
+    sys.exit(0 if not why else 1)
+
+
+def cmd_approve(a):
+    m = load(a.id)
+    why = gate_check(m, a.stage)  # para aprobar X deben estar vigentes las anteriores
+    if why:
+        out({"approved": False, "reasons": why}); sys.exit(1)
+    ah = artifact_hash(a.stage, a.id)
+    if ah is None:
+        missing = [p.format(id=a.id) for p in STAGE_FILES[a.stage] if not (ROOT / p.format(id=a.id)).exists()]
+        out({"approved": False, "reasons": [f"faltan archivos: {missing}"]}); sys.exit(1)
+    rv = review_verdict(a.stage, a.id)
+    if rv == "CHANGES_REQUESTED":
+        out({"approved": False, "reasons": ["la revisión automática pidió cambios (CHANGES_REQUESTED)"]}); sys.exit(1)
+    rec = {"by": a.by, "at": now(), "note": a.note, "hu_hash": m["versions"][-1]["hash"],
+           "artifact_hash": ah, "review": rv}
+    m.setdefault("approvals", {})[a.stage] = rec
+    store(m)
+    out({"approved": True, "stage": a.stage, **rec})
+
+
+def cmd_approvals(a):
+    m = load(a.id)
+    res = {}
+    for s in STAGES:
+        st, d = stage_status(m, s)
+        ap = m.get("approvals", {}).get(s, {})
+        res[s] = {"status": st, "by": ap.get("by"), "at": ap.get("at"), "detail": d}
+    out(res)
 
 
 def cmd_list(_):
@@ -153,7 +246,11 @@ def main():
     s = sp.add_parser("ask"); s.add_argument("id"); s.add_argument("--file", required=True); s.set_defaults(f=cmd_ask)
     s = sp.add_parser("answer"); s.add_argument("id"); s.add_argument("qid"); s.add_argument("text"); s.set_defaults(f=cmd_answer)
     s = sp.add_parser("questions"); s.add_argument("id"); s.add_argument("--open", action="store_true"); s.set_defaults(f=cmd_questions)
-    s = sp.add_parser("gate"); s.add_argument("id"); s.set_defaults(f=cmd_gate)
+    s = sp.add_parser("gate"); s.add_argument("id")
+    s.add_argument("--for", dest="target", default="spec", choices=STAGES + ["publish"]); s.set_defaults(f=cmd_gate)
+    s = sp.add_parser("approve"); s.add_argument("id"); s.add_argument("stage", choices=STAGES)
+    s.add_argument("--by", required=True); s.add_argument("--note", default=""); s.set_defaults(f=cmd_approve)
+    s = sp.add_parser("approvals"); s.add_argument("id"); s.set_defaults(f=cmd_approvals)
     s = sp.add_parser("list"); s.set_defaults(f=cmd_list)
     a = ap.parse_args(); a.f(a)
 

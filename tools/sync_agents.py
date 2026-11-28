@@ -33,8 +33,14 @@ PROMPTS = {  # nombre -> (agente | None, descripción, instrucción)
     "generar-spec": ("spec-writer", "Genera la spec de una HU que pasó la compuerta",
                      "Genera la especificación de ${input:id:HU-001}; verifica `history.py gate` primero."),
     "revisar-spec": ("spec-reviewer", "Revisa la spec de una HU", "Revisa la especificación de ${input:id:HU-001}."),
-    "plan-qa": ("qa-planner", "Separa las actividades de QA de una spec aprobada",
-                "Planifica las actividades de QA de ${input:id:HU-001}."),
+    "estrategia-qa": ("qa-strategist", "Define la estrategia y plan de pruebas (spec aprobada)",
+                      "Define la estrategia y plan de pruebas de ${input:id:HU-001}."),
+    "revisar-qa": ("qa-reviewer", "Revisa el plan de QA o los casos de prueba",
+                   "Revisa la etapa ${input:etapa:qa-plan o test-cases} de ${input:id:HU-001}."),
+    "disenar-casos": ("test-case-designer", "Diseña casos y data (catálogo primero; EP, BVA, estados, pairwise)",
+                      "Diseña los casos de prueba y la data de ${input:id:HU-001}."),
+    "publicar-xray": ("xray-publisher", "Publica en Xray los casos aprobados (Manual o Gherkin)",
+                      "Publica en Xray los casos aprobados de ${input:id:HU-001}. Pregúntame el formato."),
     "flujo-completo": (None, "Flujo completo: análisis → spec → revisión → plan QA",
                        "Ejecuta el flujo de context/workflow.md para ${input:id:HU-001} respetando compuertas; "
                        "ante preguntas bloqueantes, detente y entrégalas."),
@@ -67,7 +73,8 @@ def always_context():
 
 GUIDE = """Proyecto de análisis de HU para QA. Responde siempre en español.
 
-- Flujo: HU → `hu-analyst` → (compuerta) → `spec-writer` → `spec-reviewer` → `qa-planner`. Detalle en `context/workflow.md`.
+- Flujo: HU → `hu-analyst` → `spec-writer` → `spec-reviewer` → `qa-strategist` → `qa-reviewer` → `test-case-designer` → `qa-reviewer` → `xray-publisher`, con aprobación humana entre etapas (`history.py approve`). Detalle en `context/workflow.md`.
+- Nunca apruebes en nombre del humano ni uses `--apply` al publicar sin su confirmación.
 - Traer HU de Jira/Azure DevOps: `python3 tools/fetch_hu.py <ID>` (credenciales en `.env`; **nunca** leas, imprimas ni pegues `.env`).
 - **Antes de analizar** una HU: `python3 tools/history.py lookup backlog/<ID>.md` y sigue `context/token-policy.md`.
 - Criterios y estándares al analizar/especificar: `context/hu-quality-criteria.md`, `context/qa-standards.md`.

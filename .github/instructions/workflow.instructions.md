@@ -6,29 +6,34 @@ applyTo: "**"
 # Flujo de trabajo (orquestación)
 
 ```
-HU (backlog/) ─► [1 hu-analyst] ─► ¿READY y sin preguntas bloqueantes? ──no──► Preguntas al PO
-      ▲                 │                                                         │
-      │                 └─ consulta/guarda historial                              │
-      └──────── HU corregida + respuestas (history.py answer) ◄───────────────────┘
-                                   │ sí (gate exit 0)
-                                   ▼
-                        [2 spec-writer] ─► [3 spec-reviewer] ─► ¿APPROVED? ──no──► vuelve a 2 (máx. 2 iteraciones)
-                                                                    │ sí
-                                                                    ▼
-                                                            [4 qa-planner] ─► qa-tasks.md
+HU (backlog/) ─► [1 hu-analyst] ─► ¿READY y sin preguntas bloqueantes? ──no──► Preguntas al PO ─► HU corregida ─┐
+      ▲                                  │ sí                                                                   │
+      └──────────────────────────────────┼───────────────────────────────────────────────────────────────────────┘
+                                         ▼
+                 [2 spec-writer] ─► [3 spec-reviewer] ─► 👤 APRUEBA spec
+                                                                │
+                 [4 qa-strategist] ─► [5 qa-reviewer: qa-plan] ─► 👤 APRUEBA qa-plan
+                                                                │
+        catálogo Xray/local ─► [6 test-case-designer] ─► [5 qa-reviewer: test-cases] ─► 👤 APRUEBA test-cases
+                                                                │
+                                         [7 xray-publisher] (simulación → 👤 confirma → --apply) ─► Xray/Jira
 ```
+👤 = aprobación humana registrada con `python3 tools/history.py approve <ID> <etapa> --by <nombre>`.
 
-## Compuertas
-| Paso | Entrada | Salida | Compuerta |
-|------|---------|--------|-----------|
-| 1 hu-analyst | `backlog/<ID>.md` | `history/<ID>/vNNN.analysis.md` + preguntas | veredicto `READY` y 0 preguntas bloqueantes abiertas |
-| 2 spec-writer | análisis + HU | `specs/<ID>/{requirements,design,tasks}.md` | `history.py gate <ID>` = 0 |
-| 3 spec-reviewer | spec | `specs/<ID>/review.md` | veredicto `APPROVED` |
-| 4 qa-planner | spec aprobada | `specs/<ID>/qa-tasks.md` | — |
+## Compuertas (las aplica `history.py gate <ID> --for <etapa>`)
+| Etapa | Requiere | Salida |
+|---|---|---|
+| `spec` | análisis READY y 0 preguntas bloqueantes | `specs/<ID>/{requirements,design,tasks}.md`, `review.md` |
+| `qa-plan` | `spec` aprobada y vigente | `specs/<ID>/qa-strategy.md`, `qa-review.md` |
+| `test-cases` | `qa-plan` aprobada y vigente | `testcases/<ID>/cases.json`, `review.md` |
+| `publish` | `test-cases` aprobada y vigente | claves en Xray (`testcases/<ID>/published.json`) |
+
+**Una aprobación caduca** si cambia la HU o cambia el artefacto aprobado: hay que revisar y aprobar de nuevo. Eso impide publicar casos distintos a los que el QA revisó.
 
 ## Invocación (ejemplos)
-- "Analiza la HU backlog/HU-001.md"  → agente `hu-analyst`
-- "Genera la spec de HU-001"         → `spec-writer` (verifica gate)
-- "Revisa la spec de HU-001"         → `spec-reviewer`
-- "Planifica QA de HU-001"           → `qa-planner`
-- "Ejecuta el flujo completo de HU-001" → encadena 1→4 respetando compuertas, deteniéndose ante preguntas bloqueantes.
+- "Analiza la HU NOVUS-142" → `hu-analyst`
+- "Genera la spec" → `spec-writer` · "Revisa la spec" → `spec-reviewer`
+- "Define la estrategia de QA" → `qa-strategist` · "Revisa el plan de QA" → `qa-reviewer` (qa-plan)
+- "Diseña los casos y la data" → `test-case-designer` · "Revisa los casos" → `qa-reviewer` (test-cases)
+- "Publica los casos en Xray" → `xray-publisher` (pregunta formato Manual/Gherkin)
+- Los agentes nunca aprueban por el humano ni publican sin su confirmación.
