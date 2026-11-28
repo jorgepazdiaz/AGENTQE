@@ -18,6 +18,8 @@ tools/         history.py · fetch_hu.py · sync_agents.py · env.py
 ```
 
 ## Puesta en marcha
+> Guía detallada paso a paso: [instalacion.md](instalacion.md)
+
 ```bash
 cp .env.example .env            # completa Jira y/o Azure DevOps
 python3 tools/sync_agents.py    # genera la config para Copilot y Claude Code

@@ -1,0 +1,98 @@
+# Instalación y puesta en marcha
+
+Guía para dejar AIQE funcionando desde cero. Tiempo estimado: 10 minutos.
+
+## 1. Requisitos
+| Requisito | Versión | Verificar |
+|---|---|---|
+| Python | 3.9 o superior (sin dependencias externas) | `python3 --version` |
+| Git | cualquiera | `git --version` |
+| Cliente de IA (uno o ambos) | VS Code con **GitHub Copilot Chat** (modo Agent) y/o **Claude Code** | — |
+| Acceso a Jira y/o Azure DevOps | Solo si vas a traer HU automáticamente | — |
+
+No hay que instalar paquetes (`pip install` no es necesario).
+
+## 2. Clonar el proyecto
+```bash
+git clone https://github.com/jorgepazdiaz/AIQE_AGENTS.git
+cd AIQE_AGENTS
+```
+
+## 3. Verificar la instalación
+```bash
+python3 -m unittest discover -s tests
+```
+Debe terminar con `OK`. Si falla, revisa la versión de Python.
+
+## 4. Configurar credenciales (`.env`)
+```bash
+cp .env.example .env
+```
+Edita `.env` con tu editor. **Nunca** lo subas al repositorio (ya está en `.gitignore`) ni lo pegues en chats.
+
+### Jira Cloud
+1. Crea un API token en <https://id.atlassian.com/manage-profile/security/api-tokens>.
+2. Completa:
+   ```
+   AIQE_SOURCE=jira
+   JIRA_BASE_URL=https://tuempresa.atlassian.net
+   JIRA_AUTH=basic
+   JIRA_EMAIL=tu.correo@empresa.com
+   JIRA_API_TOKEN=<token>
+   ```
+### Jira Server / Data Center
+Usa un Personal Access Token: `JIRA_AUTH=bearer`, `JIRA_BASE_URL=https://jira.tuempresa.com` y `JIRA_API_TOKEN=<PAT>` (`JIRA_EMAIL` no se usa).
+
+### Azure DevOps
+1. En Azure DevOps: *User settings → Personal access tokens → New token*, con permiso **Work Items: Read**.
+2. Completa:
+   ```
+   AIQE_SOURCE=ado
+   ADO_ORG_URL=https://dev.azure.com/tuorganizacion
+   ADO_PROJECT=NombreDelProyecto
+   ADO_PAT=<token>
+   ```
+### Opcional
+`JIRA_AC_FIELD=customfield_XXXXX` si los criterios de aceptación están en un campo personalizado y no dentro de la descripción.
+
+## 5. Probar la conexión
+```bash
+python3 tools/fetch_hu.py PROJ-123     # Jira  → backlog/PROJ-123.md
+python3 tools/fetch_hu.py 4567         # Azure DevOps → backlog/ADO-4567.md
+```
+Salida esperada: `✔ backlog/<ID>.md`. Si repites el comando sin que la HU cambie: `= ... (sin cambios)`.
+
+## 6. Generar la configuración de los agentes
+```bash
+python3 tools/sync_agents.py
+```
+Genera `.github/` (Copilot) y `.claude/` + `CLAUDE.md` (Claude Code) a partir de `agents/` y `context/`. Repite este paso cada vez que edites esas carpetas.
+
+## 7. Usar los agentes
+**GitHub Copilot (VS Code):** abre la carpeta, abre Copilot Chat, elige modo **Agent** y escribe `/analizar-hu`, `/traer-hu`, `/generar-spec`, `/revisar-spec`, `/plan-qa` o `/flujo-completo`. También puedes elegir un agente (`hu-analyst`, etc.) en el selector.
+
+**Claude Code:** ejecuta `claude` en la carpeta del proyecto y pide, por ejemplo: *"Analiza backlog/PROJ-123.md con hu-analyst"*.
+
+Flujo típico:
+1. `fetch_hu.py PROJ-123` → trae la HU.
+2. Pedir el análisis → el agente consulta `history/` primero y devuelve ambigüedades, CA propuestos y preguntas para el PO.
+3. Registrar respuestas del PO: `python3 tools/history.py answer PROJ-123 Q1 "respuesta"`.
+4. Corregir la HU en Jira, volver a traerla y pedir el análisis: solo se evalúa lo que cambió.
+5. Con la HU lista (`python3 tools/history.py gate PROJ-123` devuelve 0): spec → revisión → plan QA.
+
+## 8. Solución de problemas
+| Síntoma | Causa probable | Solución |
+|---|---|---|
+| `Faltan variables en .env` | Variable vacía o `.env` ausente | Revisa `.env.example`; el archivo debe estar en la raíz |
+| `HTTP 401` | Token o email incorrecto/expirado | Regenera el token; en Jira Cloud el email debe ser el de la cuenta |
+| `HTTP 403` | Sin permisos sobre el proyecto/work item | Pide acceso o revisa el alcance del PAT |
+| `HTTP 404` | ID inexistente o sin acceso | Verifica la clave y el proyecto (`ADO_PROJECT`) |
+| `No se pudo conectar` | URL base errónea, VPN o proxy | Revisa `JIRA_BASE_URL` / `ADO_ORG_URL` y tu red |
+| Una clave `ADO-12` se trata como Azure DevOps | Prefijo ambiguo | Usa `--source jira` |
+| Copilot no muestra los agentes/prompts | No se sincronizó o falta modo Agent | Ejecuta `sync_agents.py` y recarga VS Code |
+| Error de herramientas en agentes de Copilot | Nombres de tools distintos en tu versión | Ajusta `COPILOT_TOOLS` en `tools/sync_agents.py` y sincroniza |
+
+## 9. Seguridad
+- `.env`, `backlog/`, `history/` y `specs/` están en `.gitignore` (salvo la HU de ejemplo): contienen datos de tu empresa.
+- Si el repositorio es público, no quites esas reglas.
+- Si un token se expone, revócalo y crea otro.
