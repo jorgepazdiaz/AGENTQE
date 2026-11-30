@@ -5,7 +5,7 @@ Guía para dejar AIQE funcionando desde cero. Tiempo estimado: 10 minutos.
 ## 1. Requisitos
 | Requisito | Versión | Verificar |
 |---|---|---|
-| Python | 3.9 o superior (sin dependencias externas) | `python3 --version` |
+| Python | 3.9 o superior (sin dependencias externas) | Mac/Linux: `python3 --version` · Windows: `python --version` o `py -3 --version` |
 | Git | cualquiera | `git --version` |
 | Cliente de IA (uno o ambos) | VS Code con **GitHub Copilot Chat** (modo Agent) y/o **Claude Code** | — |
 | Acceso a Jira y/o Azure DevOps | Solo si vas a traer HU automáticamente | — |
@@ -14,9 +14,25 @@ No hay que instalar paquetes (`pip install` no es necesario).
 
 ## 2. Clonar el proyecto
 ```bash
-git clone https://github.com/jorgepazdiaz/AIQE_AGENTS.git
-cd AIQE_AGENTS
+git clone https://github.com/jorgepazdiaz/AGENTQE.git
+cd AGENTQE
 ```
+
+## 2.1 Mac / Linux o Windows
+El proyecto funciona igual en ambos sistemas. Solo cambian dos comandos:
+
+| | Mac / Linux | Windows |
+|---|---|---|
+| Ejecutar Python | `python3` | `python` o `py -3` |
+| Copiar `.env` | `cp .env.example .env` | PowerShell: `cp .env.example .env` · CMD: `copy .env.example .env` |
+
+**En Windows, todos los comandos de esta guía y del README que empiezan con `python3` se escriben con `python` (o `py -3`).** Ejemplo: `python tools/history.py lookup backlog/PROJ-123.md`.
+
+Los agentes (Claude Code y Copilot) ejecutan los comandos como `python3 ...`. En Windows, para que funcionen, crea el alias una vez en PowerShell:
+```powershell
+Set-Alias python3 python
+```
+(para dejarlo permanente, agrégalo a tu perfil: `notepad $PROFILE`). Si Python se instaló desde python.org, marca "Add python.exe to PATH" en el instalador. Si `python` abre la tienda de Microsoft, desactiva los alias en *Configuración → Aplicaciones → Alias de ejecución de aplicaciones* o usa `py -3`.
 
 ## 3. Verificar la instalación
 ```bash
@@ -95,6 +111,7 @@ Flujo típico:
 ## 8. Solución de problemas
 | Síntoma | Causa probable | Solución |
 |---|---|---|
+| `python3` no se reconoce (Windows) | Windows usa `python` o `py -3` | Ver sección 2.1 |
 | `Faltan variables en .env` | Variable vacía o `.env` ausente | Revisa `.env.example`; el archivo debe estar en la raíz |
 | `HTTP 401` | Token o email incorrecto/expirado | Regenera el token; en Jira Cloud el email debe ser el de la cuenta |
 | `HTTP 403` | Sin permisos sobre el proyecto/work item | Pide acceso o revisa el alcance del PAT |

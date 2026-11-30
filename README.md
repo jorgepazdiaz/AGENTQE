@@ -20,6 +20,8 @@ tools/         history.py · fetch_hu.py · testcases.py · techniques.py · net
 ```
 
 ## Puesta en marcha
+> **Mac / Linux / Windows:** los comandos se muestran con `python3` (Mac/Linux). **En Windows usa `python` o `py -3`** (y `copy .env.example .env` en CMD). Detalle y alias para los agentes en [instalacion.md](instalacion.md#21-mac--linux-o-windows).
+
 > Guía detallada paso a paso: [instalacion.md](instalacion.md)
 
 ```bash
