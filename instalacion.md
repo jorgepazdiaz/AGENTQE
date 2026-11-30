@@ -12,6 +12,18 @@ Guía para dejar AIQE funcionando desde cero. Tiempo estimado: 10 minutos.
 
 No hay que instalar paquetes (`pip install` no es necesario).
 
+### Si no tienes Python o Node.js
+Descarga siempre la versión vigente desde la página oficial (no hace falta fijar un número de versión):
+
+| Herramienta | Descarga | Notas |
+|---|---|---|
+| **Python** (obligatorio) | <https://www.python.org/downloads/> | Usa el botón de descarga que muestra la página (última versión estable). En Windows marca **"Add python.exe to PATH"** en el instalador. En Mac también puedes usar `brew install python`. |
+| **Node.js** (solo si lo necesitas) | <https://nodejs.org/es/download> | Elige la versión **LTS**. El proyecto en sí no usa Node; se requiere solo si instalas Claude Code con npm (`npm install -g @anthropic-ai/claude-code`). Verifica con `node --version` y `npm --version`. |
+| Git | <https://git-scm.com/downloads> | Necesario para clonar el repositorio. |
+| VS Code | <https://code.visualstudio.com/download> | Si usarás GitHub Copilot Chat. |
+
+Después de instalar, **cierra y vuelve a abrir la terminal** y verifica las versiones con los comandos de la tabla anterior.
+
 ## 2. Clonar el proyecto
 ```bash
 git clone https://github.com/jorgepazdiaz/AGENTQE.git
