@@ -78,7 +78,7 @@ def plan_header(wanted, existing, labels):
     drop = {component_label(c) for c in assign}
     out = [l for l in labels if l not in drop]
     out += [component_label(c) for c in missing if component_label(c) not in out]
-    return assign, sorted(out, key=str.lower)
+    return assign, sorted(out)  # mismo orden que devuelve Jira (mayúsculas primero): evita falsos cambios en fetch_hu
 
 
 def project_components(base, hdr, project):
