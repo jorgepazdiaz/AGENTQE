@@ -27,12 +27,13 @@ Cerrado el análisis (READY, sin bloqueantes), `hu-analyst` redacta la versión 
 Además de `requirements`, `design` y `tasks`, `spec-writer` genera cuando aplica:
 - `api.yaml`: borrador de contrato OpenAPI 3, si la HU expone o consume servicios.
 - `screens.md`: flujo de pantallas (Mermaid) y wireframes de baja fidelidad, si la HU tiene interfaz. Figma es opcional (requiere el conector de Figma).
-Ambos entran en la revisión y en la aprobación de la etapa `spec`: si cambian, la aprobación caduca.
+- `wireframes.html`: junto con `screens.md`, wireframe navegable autocontenido; se abre con doble clic en cualquier navegador (funciona igual con Claude Code o GitHub Copilot, sin cuentas ni conectores).
+Todos entran en la revisión y en la aprobación de la etapa `spec`: si cambian, la aprobación caduca.
 
 ## Compuertas (las aplica `history.py gate <ID> --for <etapa>`)
 | Etapa | Requiere | Salida |
 |---|---|---|
-| `spec` | análisis READY y 0 preguntas bloqueantes | `specs/<ID>/{requirements,design,tasks}.md`, `api.yaml` y `screens.md` si aplican, `review.md` |
+| `spec` | análisis READY y 0 preguntas bloqueantes | `specs/<ID>/{requirements,design,tasks}.md`, `api.yaml`, `screens.md` y `wireframes.html` si aplican, `review.md` |
 | `qa-plan` | `spec` aprobada y vigente | `specs/<ID>/qa-strategy.md`, `qa-review.md` |
 | `test-cases` | `qa-plan` aprobada y vigente | `testcases/<ID>/cases.json`, `cases.md`, `review.md` |
 | `publish` | `test-cases` aprobada y vigente | claves en Xray (`testcases/<ID>/published.json`) |

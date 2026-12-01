@@ -51,7 +51,15 @@ class OptionalSpecFiles(unittest.TestCase):
         with_api = history.artifact_hash("spec", ID)
         self.assertNotEqual(base, with_api)
         (self.d / "screens.md").write_text("# P1", encoding="utf-8")
-        self.assertNotEqual(with_api, history.artifact_hash("spec", ID))
+        with_screens = history.artifact_hash("spec", ID)
+        self.assertNotEqual(with_api, with_screens)
+        (self.d / "wireframes.html").write_text("<!doctype html>", encoding="utf-8")
+        self.assertNotEqual(with_screens, history.artifact_hash("spec", ID))
+
+    def test_wireframe_template_is_self_contained(self):
+        html = (ROOT / "templates" / "spec-wireframes.html").read_text(encoding="utf-8")
+        for bad in ("http://", "https://", "<link", "src=\"http", "@import"):
+            self.assertNotIn(bad, html)
 
     def test_required_file_missing(self):
         (self.d / "tasks.md").unlink()

@@ -33,7 +33,7 @@ STAGES = ["spec", "qa-plan", "test-cases"]
 STAGE_FILES = {
     # '?' = opcional: entra en el hash si existe (contrato de API y pantallas solo cuando aplican).
     "spec": ["specs/{id}/requirements.md", "specs/{id}/design.md", "specs/{id}/tasks.md",
-             "?specs/{id}/api.yaml", "?specs/{id}/screens.md"],
+             "?specs/{id}/api.yaml", "?specs/{id}/screens.md", "?specs/{id}/wireframes.html"],
     "qa-plan": ["specs/{id}/qa-strategy.md"],
     "test-cases": ["testcases/{id}/cases.json"],
 }
