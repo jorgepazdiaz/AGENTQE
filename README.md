@@ -14,7 +14,7 @@ history/       Caché por HU: versiones, análisis, preguntas y respuestas del P
 specs/         Salidas por HU: requirements · design · tasks · review · qa-strategy · qa-review
 testcases/     Casos y data por HU: cases.json · review.md · published.json
 templates/     Plantillas editables
-tools/         history.py · fetch_hu.py · testcases.py · techniques.py · net.py · sync_agents.py · env.py
+tools/         history.py · fetch_hu.py · push_hu.py · testcases.py · techniques.py · net.py · sync_agents.py · env.py
 .env           Tokens de Jira / Azure DevOps (NO versionado; plantilla: .env.example)
 .github/ .claude/ CLAUDE.md   Generados para Copilot y Claude Code
 ```

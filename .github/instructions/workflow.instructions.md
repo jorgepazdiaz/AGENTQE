@@ -20,12 +20,21 @@ HU (backlog/) ─► [1 hu-analyst] ─► ¿READY y sin preguntas bloqueantes? 
 ```
 👤 = aprobación humana registrada con `python3 tools/history.py approve <ID> <etapa> --by <nombre>`.
 
+## HU final en Jira
+Cerrado el análisis (READY, sin bloqueantes), `hu-analyst` redacta la versión final en `backlog/<ID>.md`, la registra con `history.py save` y la sube a la descripción de Jira con `python3 tools/push_hu.py <ID>` (simulación) y `--apply` solo con confirmación humana. Se sube lo que hay en la sección `## Descripción`, en formato wiki de Jira, y los componentes de la línea `**Componentes:**` (solo los que ya existen en el proyecto; `push_hu.py <ID> --list-components` los lista).
+
+## Diseño en la spec
+Además de `requirements`, `design` y `tasks`, `spec-writer` genera cuando aplica:
+- `api.yaml`: borrador de contrato OpenAPI 3, si la HU expone o consume servicios.
+- `screens.md`: flujo de pantallas (Mermaid) y wireframes de baja fidelidad, si la HU tiene interfaz. Figma es opcional (requiere el conector de Figma).
+Ambos entran en la revisión y en la aprobación de la etapa `spec`: si cambian, la aprobación caduca.
+
 ## Compuertas (las aplica `history.py gate <ID> --for <etapa>`)
 | Etapa | Requiere | Salida |
 |---|---|---|
-| `spec` | análisis READY y 0 preguntas bloqueantes | `specs/<ID>/{requirements,design,tasks}.md`, `review.md` |
+| `spec` | análisis READY y 0 preguntas bloqueantes | `specs/<ID>/{requirements,design,tasks}.md`, `api.yaml` y `screens.md` si aplican, `review.md` |
 | `qa-plan` | `spec` aprobada y vigente | `specs/<ID>/qa-strategy.md`, `qa-review.md` |
-| `test-cases` | `qa-plan` aprobada y vigente | `testcases/<ID>/cases.json`, `review.md` |
+| `test-cases` | `qa-plan` aprobada y vigente | `testcases/<ID>/cases.json`, `cases.md`, `review.md` |
 | `publish` | `test-cases` aprobada y vigente | claves en Xray (`testcases/<ID>/published.json`) |
 
 **Una aprobación caduca** si cambia la HU o cambia el artefacto aprobado: hay que revisar y aprobar de nuevo. Eso impide publicar casos distintos a los que el QA revisó.

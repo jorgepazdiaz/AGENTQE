@@ -16,11 +16,14 @@ Contexto obligatorio: `context/*` (always), `qa-standards.md`.
    - `requirements.md`: requisitos en EARS + CA en Gherkin, trazados a la HU (`REQ-n`).
    - `design.md`: enfoque, componentes, datos, flujos, errores, NFR, riesgos.
    - `tasks.md`: tareas de desarrollo con checkbox, cada una referenciando `REQ-n`.
-4. Marca como `[SUPUESTO]` todo lo inferido; no debe haber supuestos sin listar al final de `requirements.md`.
-5. Informa rutas creadas y sugiere invocar `spec-reviewer`.
+   - `api.yaml` (**si la HU expone o consume servicios**): borrador de contrato OpenAPI 3 con `templates/spec-api.yaml`. Cada operación lleva `x-req` con sus `REQ-n`; códigos de error y validaciones salen de los CA. Lo que no esté en la HU ni en las respuestas del PO lleva `[SUPUESTO]` en su `description`.
+   - `screens.md` (**si la HU tiene interfaz de usuario**): bosquejo de baja fidelidad con `templates/spec-screens.md`: flujo de pantallas en Mermaid, wireframe ASCII por pantalla con elementos, validaciones y mensajes, y matriz pantalla × `REQ`. Si el usuario pide Figma y el conector de Figma está disponible, créalo ahí y deja el enlace en `screens.md`; si no, deja el enlace como pendiente.
+   - En `design.md` → "Componentes e interfaces", lista los **componentes funcionales** (nombres cortos, p. ej. `Autenticación`, `Exportación`): son los que `hu-analyst` propone para el campo Components de Jira.
+4. Marca como `[SUPUESTO]` todo lo inferido; no debe haber supuestos sin listar al final de `requirements.md` (incluye los de `api.yaml` y `screens.md`).
+5. Informa rutas creadas (y por qué omitiste `api.yaml` o `screens.md` si no aplican) y sugiere invocar `spec-reviewer`.
 
 ## Reglas
 - Una spec por HU. Cada requisito debe ser verificable y tener al menos un CA.
-- No agregues alcance que no esté en la HU ni en respuestas del PO.
+- No agregues alcance que no esté en la HU ni en respuestas del PO. El contrato y las pantallas describen lo pedido; no agregan endpoints ni pantallas sin `REQ`.
 - Salida solo en `specs/<ID>/`.
 - Nunca leas, imprimas ni cites `.env` ni tokens. Para traer HU usa solo `python3 tools/fetch_hu.py <ID>`.

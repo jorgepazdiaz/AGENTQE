@@ -31,7 +31,9 @@ VERDICTS = {"READY", "NEEDS_CLARIFICATION", "NOT_READY"}
 # Cadena de etapas con aprobación humana. Cada etapa exige vigentes las anteriores.
 STAGES = ["spec", "qa-plan", "test-cases"]
 STAGE_FILES = {
-    "spec": ["specs/{id}/requirements.md", "specs/{id}/design.md", "specs/{id}/tasks.md"],
+    # '?' = opcional: entra en el hash si existe (contrato de API y pantallas solo cuando aplican).
+    "spec": ["specs/{id}/requirements.md", "specs/{id}/design.md", "specs/{id}/tasks.md",
+             "?specs/{id}/api.yaml", "?specs/{id}/screens.md"],
     "qa-plan": ["specs/{id}/qa-strategy.md"],
     "test-cases": ["testcases/{id}/cases.json"],
 }
@@ -140,8 +142,11 @@ def artifact_hash(stage, i):
     """Hash del contenido de los archivos de la etapa (None si falta alguno)."""
     h = hashlib.sha256()
     for pat in STAGE_FILES[stage]:
-        f = ROOT / pat.format(id=i)
+        optional = pat.startswith("?")
+        f = ROOT / pat.lstrip("?").format(id=i)
         if not f.exists():
+            if optional:
+                continue
             return None
         h.update(f.read_bytes())
     return h.hexdigest()[:16]
@@ -205,7 +210,8 @@ def cmd_approve(a):
         out({"approved": False, "reasons": why}); sys.exit(1)
     ah = artifact_hash(a.stage, a.id)
     if ah is None:
-        missing = [p.format(id=a.id) for p in STAGE_FILES[a.stage] if not (ROOT / p.format(id=a.id)).exists()]
+        missing = [p.format(id=a.id) for p in STAGE_FILES[a.stage]
+                   if not p.startswith("?") and not (ROOT / p.format(id=a.id)).exists()]
         out({"approved": False, "reasons": [f"faltan archivos: {missing}"]}); sys.exit(1)
     rv = review_verdict(a.stage, a.id)
     if rv == "CHANGES_REQUESTED":

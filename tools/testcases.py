@@ -3,6 +3,7 @@
 
   catalog  <ID> [--text palabra ...] [--no-jira]   casos preexistentes (locales + Xray/Jira) para REUTILIZAR
   validate <ID>                                    valida testcases/<ID>/cases.json y cobertura de REQ
+  markdown <ID>                                    genera testcases/<ID>/cases.md legible desde cases.json (sin red)
   render   <ID> --format manual|gherkin            vista previa del formato elegido (sin red)
   publish  <ID> --format manual|gherkin [--apply]  sube a Xray SOLO casos aprobados. Sin --apply = simulación
 
@@ -167,6 +168,48 @@ def cmd_render(a):
             for n, s in enumerate(render_steps(c), 1): print(f"{n}. {s['action']}  | datos: {s['data']}  | resultado: {s['result']}")
 
 
+def cmd_markdown(a):
+    """Genera testcases/<ID>/cases.md (legible para humanos) desde cases.json. Sin red."""
+    d = load_cases(a.id)
+    cases = d["cases"]
+    cell = lambda v: str(v).replace("|", "\\|").replace("\n", " ")
+    L = [f"# Casos de prueba · {a.id}", "",
+         "> Generado por `python3 tools/testcases.py markdown " + a.id + "` desde `cases.json`. No editar a mano.", ""]
+    by_tech, by_req = {}, {}
+    for c in cases:
+        by_tech[c["technique"]] = by_tech.get(c["technique"], 0) + 1
+        for r in c["req"]: by_req.setdefault(r, []).append(c["id"])
+    dec = {}
+    for c in cases:
+        k = (c.get("reuse") or {}).get("decision"); dec[k] = dec.get(k, 0) + 1
+    L += ["## Resumen", "", f"**Total:** {len(cases)} · " + " · ".join(f"{k}: {v}" for k, v in dec.items()), "",
+          "| Técnica | Casos |", "|---|---|"] + [f"| {t} | {n} |" for t, n in sorted(by_tech.items())] + [""]
+    L += ["## Técnica por requisito", "", "| REQ | Técnica | Justificación |", "|---|---|---|"]
+    L += [f"| {r['req']} | {r['technique']} | {cell(r['why'])} |" for r in d.get("technique_rationale", [])] + [""]
+    L += ["## Trazabilidad REQ → casos", "", "| REQ | Casos |", "|---|---|"]
+    key = lambda r: (int(m.group()) if (m := re.search(r"\d+", r)) else 0, r)
+    L += [f"| {r} | {', '.join(ids)} |" for r, ids in sorted(by_req.items(), key=lambda kv: key(kv[0]))] + [""]
+    L += ["## Índice", "", "| ID | Título | REQ | Técnica | Prioridad | Decisión |", "|---|---|---|---|---|---|"]
+    L += [f"| [{c['id']}](#{c['id'].lower()}) | {cell(c['title'])} | {', '.join(c['req'])} | {c['technique']} | "
+          f"{c.get('priority', '')} | {(c.get('reuse') or {}).get('decision')} |" for c in cases] + [""]
+    L += ["## Detalle", ""]
+    for c in cases:
+        reuse = c.get("reuse") or {}
+        L += [f"### {c['id']}", "", f"**{c['title']}**", "",
+              f"- **REQ:** {', '.join(c['req'])} · **Técnica:** {c['technique']} · **Prioridad:** {c.get('priority', '')}",
+              f"- **Decisión:** {reuse.get('decision')}" + (f" (`{reuse['key']}`)" if reuse.get("key") else ""),
+              f"- **Etiquetas:** {', '.join(c.get('labels', []))}", "", "```gherkin"]
+        for kw, part in (("Dado", "given"), ("Cuando", "when"), ("Entonces", "then")):
+            for i, s in enumerate(c.get(part, [])): L.append(f"  {kw if i == 0 else 'Y'} {s}")
+        L += ["```", ""]
+        if c.get("data"):
+            L += ["| Dato | Valor |", "|---|---|"] + [f"| {k} | {cell(json.dumps(v, ensure_ascii=False) if not isinstance(v, str) else v)} |"
+                                                    for k, v in c["data"].items()] + [""]
+    p = cdir(a.id) / "cases.md"
+    p.write_text("\n".join(L), encoding="utf-8")
+    out({"id": a.id, "markdown": str(p.relative_to(ROOT)), "cases": len(cases)})
+
+
 def xray_base(): return os.environ.get("XRAY_BASE_URL", "https://xray.cloud.getxray.app").rstrip("/")
 
 
@@ -253,6 +296,7 @@ def main():
     sp = ap.add_subparsers(dest="c", required=True)
     s = sp.add_parser("catalog"); s.add_argument("id"); s.add_argument("--text", nargs="*"); s.add_argument("--no-jira", action="store_true"); s.set_defaults(f=cmd_catalog)
     s = sp.add_parser("validate"); s.add_argument("id"); s.set_defaults(f=cmd_validate)
+    s = sp.add_parser("markdown"); s.add_argument("id"); s.set_defaults(f=cmd_markdown)
     for n, f in (("render", cmd_render), ("publish", cmd_publish)):
         s = sp.add_parser(n); s.add_argument("id")
         s.add_argument("--format", required=True, choices=["manual", "gherkin"])

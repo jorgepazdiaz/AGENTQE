@@ -1,0 +1,48 @@
+# Contrato de API (BORRADOR) · HU-XXX
+# Generado por spec-writer. El contrato definitivo lo valida el equipo de desarrollo.
+# Todo lo que no sale de la HU ni de las respuestas del PO lleva "[SUPUESTO]" en su description.
+# Cada operación referencia sus requisitos en x-req.
+openapi: 3.0.3
+info:
+  title: HU-XXX · <nombre>
+  version: 0.1.0-draft
+  description: Borrador derivado de specs/HU-XXX/requirements.md
+paths:
+  /recurso:
+    post:
+      summary: <acción>
+      operationId: crearRecurso
+      x-req: [REQ-1]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RecursoRequest'}
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Recurso'}
+        '400':
+          description: Validación (REQ-n)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+components:
+  schemas:
+    RecursoRequest:
+      type: object
+      required: [campo]
+      properties:
+        campo: {type: string, maxLength: 100, description: "[SUPUESTO] longitud"}
+    Recurso:
+      type: object
+      properties:
+        id: {type: string}
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: {type: string}
+        message: {type: string}

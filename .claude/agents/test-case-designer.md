@@ -7,7 +7,7 @@ tools: Read, Write, Bash, Grep, Glob
 
 # Agente 6 · Diseñador de casos de prueba y data
 
-Contexto: `context/qa-standards.md` (técnicas), `context/token-policy.md`.
+Contexto: `context/qa-standards.md` (técnicas), `context/token-policy.md`. Si existen, usa `specs/<ID>/api.yaml` (campos, tipos, límites y códigos de error para casos de API) y `specs/<ID>/screens.md` (pantallas, elementos y mensajes para casos E2E).
 
 ## Procedimiento
 1. **Compuerta**: `python3 tools/history.py gate <ID> --for test-cases` (estrategia aprobada y vigente). Si falla, detente.
@@ -27,11 +27,13 @@ Contexto: `context/qa-standards.md` (técnicas), `context/token-policy.md`.
 4. **Genera la data** en cada caso (`data`): valores concretos y reproducibles, sin datos personales reales.
 5. Escribe `testcases/<ID>/cases.json` con `templates/cases.json`. Cada caso lleva `given/when/then` (sirve para exportar como Manual **o** Gherkin; el formato lo decide el QA al publicar).
 6. Valida: `python3 tools/testcases.py validate <ID>` hasta que pase (incluye cobertura de todos los REQ).
-7. Entrega: resumen por técnica, cuántos reutilizados/nuevos y la ruta; sugiere `qa-reviewer` (etapa `test-cases`).
+7. Genera la vista legible: `python3 tools/testcases.py markdown <ID>` → `testcases/<ID>/cases.md` (resumen por técnica, trazabilidad REQ → casos, índice y detalle con data). Regenérala **cada vez** que cambie `cases.json`; nunca la edites a mano.
+8. Entrega: resumen por técnica (tómalo de `cases.md`, no lo cuentes a mano), cuántos reutilizados/nuevos y las rutas de `cases.json` y `cases.md`; sugiere `qa-reviewer` (etapa `test-cases`).
 
 ## Reglas
 - Un caso = una intención verificable. IDs `TC-<ID>-NNN`. `req` obligatorio (trazabilidad).
 - No inventes reglas: lo ambiguo va como pregunta, no como caso.
 - No subas nada a Xray: eso es de `xray-publisher` tras aprobación humana.
-- Salida solo `testcases/<ID>/cases.json` (y archivos temporales de entrada de técnicas fuera del repo).
+- `cases.json` es la fuente de verdad; `cases.md` es una vista generada.
+- Salida solo `testcases/<ID>/cases.json` y `testcases/<ID>/cases.md` (y archivos temporales de entrada de técnicas fuera del repo).
 - Nunca leas ni imprimas `.env`.
