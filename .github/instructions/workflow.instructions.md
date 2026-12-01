@@ -21,7 +21,7 @@ HU (backlog/) ─► [1 hu-analyst] ─► ¿READY y sin preguntas bloqueantes? 
 👤 = aprobación humana registrada con `python3 tools/history.py approve <ID> <etapa> --by <nombre>`.
 
 ## HU final en Jira
-Cerrado el análisis (READY, sin bloqueantes), `hu-analyst` redacta la versión final en `backlog/<ID>.md`, la registra con `history.py save` y la sube a la descripción de Jira con `python3 tools/push_hu.py <ID>` (simulación) y `--apply` solo con confirmación humana. Se sube lo que hay en la sección `## Descripción`, en formato wiki de Jira, y los componentes de la línea `**Componentes:**` (solo los que ya existen en el proyecto; `push_hu.py <ID> --list-components` los lista).
+Cerrado el análisis (READY, sin bloqueantes), `hu-analyst` redacta la versión final en `backlog/<ID>.md`, la registra con `history.py save` y la sube a la descripción de Jira con `python3 tools/push_hu.py <ID>` (simulación) y `--apply` solo con confirmación humana. Se sube lo que hay en la sección `## Descripción`, en formato wiki de Jira, y los componentes de la línea `**Componentes:**` (solo los que ya existen en el proyecto; `push_hu.py <ID> --list-components` los lista). Los componentes que aún no existen se suben como etiqueta provisional `comp-<nombre>` hasta que un admin los cree (`push_hu.py <ID> --suggest-header "A, B"` arma ambas líneas).
 
 ## Diseño en la spec
 Además de `requirements`, `design` y `tasks`, `spec-writer` genera cuando aplica:

@@ -21,6 +21,19 @@ class Components(unittest.TestCase):
         self.assertEqual(assign, ["Autenticación"]); self.assertEqual(missing, ["Servicio IA"])
 
 
+    def test_labels_and_provisional_components(self):
+        self.assertEqual(push_hu.parse_labels("**Etiquetas:** Ideacion, comp-consulta · **Componentes:** -"),
+                         ["Ideacion", "comp-consulta"])
+        self.assertEqual(push_hu.parse_labels("**Etiquetas:** - · **Componentes:** -"), [])
+        self.assertEqual(push_hu.component_label("Exportación Excel"), "comp-exportacion-excel")
+        # Ninguno existe: todos como etiqueta, se conserva la previa.
+        assign, labels = push_hu.plan_header(["Autenticación", "Servicio IA"], [], ["Ideacion"])
+        self.assertEqual(assign, []); self.assertEqual(labels, ["comp-autenticacion", "comp-servicio-ia", "Ideacion"])
+        # Luego el admin crea 'Autenticación': pasa a Components y se quita su etiqueta.
+        assign, labels = push_hu.plan_header(["Autenticación", "Servicio IA"], ["Autenticación"], labels)
+        self.assertEqual(assign, ["Autenticación"]); self.assertEqual(labels, ["comp-servicio-ia", "Ideacion"])
+
+
 class OptionalSpecFiles(unittest.TestCase):
     def setUp(self):
         self.d = ROOT / "specs" / ID
