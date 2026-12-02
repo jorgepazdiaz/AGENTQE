@@ -102,6 +102,19 @@ python3 tools/fetch_hu.py 4567         # Azure DevOps → backlog/ADO-4567.md
 ```
 Salida esperada: `✔ backlog/<ID>.md`. Si repites el comando sin que la HU cambie: `= ... (sin cambios)`.
 
+### Verificar Jira rápido (también al renovar el token)
+Cuando actualices `JIRA_API_TOKEN` en `.env` (token nuevo, vencido o revocado), valida la conexión con esta llamada de solo lectura; no imprime credenciales:
+```bash
+python3 -I -c "
+import sys; sys.path.insert(0,'tools')
+import env, net
+env.load_env()
+d = net.request_json('GET', net.jira_base()+'/rest/api/2/myself', net.jira_headers())
+print('OK:', d.get('displayName'))
+"
+```
+Salida esperada: `OK: <tu nombre>`. Si falla con `HTTP 401`, revisa el token y el email (ver sección 8). Esto valida las credenciales, no el acceso a un proyecto concreto: para eso usa `fetch_hu.py` con una HU real.
+
 ## 6. Generar la configuración de los agentes
 ```bash
 python3 tools/sync_agents.py
