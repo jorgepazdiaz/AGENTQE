@@ -104,7 +104,7 @@ npm run test:web | test:api | test:smoke | test:regresion · npm run test:report
 ```
 - **Web vs API**: `features/<flujo>/*.feature` (`@web`, usa `page`) y `*.api.feature` (`@api`, usa `request`, sin navegador). Los tags `@<flujo> @web|@api` van en la línea `Feature`.
 - **MCP de Playwright** (`.mcp.json`): `qa-automation` recorre la app para tomar localizadores reales y `qa-healer` depura. Aprobarlo en `/mcp` de Claude Code (o en VS Code para Copilot).
-- **Modo mock** (sin URL): el agente genera un mock temporal desde `wireframes.html` en `Automation/.mock/<ID>/`, automatiza y ejecuta contra él, **te deja los comandos para verlo** y lo borra solo cuando confirmas. Los casos quedan "validado contra mock — pendiente app real".
+- **Modo mock** (sin URL): se ejecuta con `cd Automation && HU=APQ-2 npm run test:mock`; el agente genera un mock temporal desde `wireframes.html` en `Automation/.mock/<ID>/`, automatiza y ejecuta contra él, **te deja los comandos para verlo** y lo borra solo cuando confirmas. Los casos quedan "validado contra mock — pendiente app real".
 - **Ruta alternativa** del framework: exporta `AUTOMATION_REPO=<ruta>` antes de abrir el cliente.
 
 ## Historial

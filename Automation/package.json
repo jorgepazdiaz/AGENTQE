@@ -13,7 +13,8 @@
     "test:smoke": "bddgen --tags @smoke && playwright test",
     "test:regresion": "bddgen --tags @regresion && playwright test",
     "report:cucumber": "node generate-report.js",
-    "test:reporte": "run-s -c clean:reports test report:cucumber"
+    "test:reporte": "run-s -c clean:reports test report:cucumber",
+    "test:mock": "bash scripts/test-mock.sh"
   },
   "keywords": [],
   "author": "",

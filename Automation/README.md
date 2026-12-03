@@ -23,7 +23,9 @@ tests/
 - Web: `features/<flujo>/<funcionalidad>.feature` · API: `features/<flujo>/<funcionalidad>.api.feature`.
 
 ## Uso
+Todos los comandos se ejecutan en la terminal **dentro de `Automation/`**:
 ```bash
+cd Automation                       # desde la raíz del proyecto AGENTQE
 npm install && npx playwright install
 cp .env.example .env.dev            # completar valores (no se versiona)
 npm test                            # todo
@@ -36,10 +38,12 @@ npm run test:reporte                # limpia, ejecuta y genera reporte Cucumber
 
 ## Modo mock (sin URL de la app)
 Lo usa `qa-automation` cuando aún no hay ambiente. El mock vive en `.mock/<ID>/` (no se versiona) y se borra cuando el QA confirma.
+Ejecútalo en la **terminal** (no en el chat), **siempre desde la carpeta `Automation`**:
 ```bash
-python3 -m http.server 4173 -d .mock/APQ-2 &
-BASE_URL=http://localhost:4173 DB_PATH=tests/resources/data/registros.dev.db HU=APQ-2 npm run test:hu -- --project=chromium
-kill %1
+cd Automation                                           # desde la raíz del proyecto AGENTQE
+HU=APQ-2 npm run test:mock                              # toda la HU (levanta el mock, ejecuta y lo apaga)
+HU=APQ-2 TAGS="@TC-APQ-2-041" npm run test:mock         # un solo caso
+HU=APQ-2 TAGS="@APQ-2 and @smoke" npm run test:mock     # solo smoke
 ```
 Validar contra mock prueba el script y la presentación, **no** la app: los casos quedan "pendiente app real" en `testcases/<ID>/automation-impl.md` y `qa-healer` los confirma contra la URL real.
 

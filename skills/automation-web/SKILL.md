@@ -31,10 +31,8 @@ Solo si el QA lo pide o confirma que no hay `BASE_URL`. Sirve para dejar el scri
 4. **Ejecuta** `BASE_URL=http://localhost:<puerto> npx bddgen --tags "@<ID> and @web" && BASE_URL=… npx playwright test --project=chromium` y reporta el resultado real.
 5. **Revisión del QA antes de limpiar**: detén tu servidor y deja el mock en `Automation/.mock/<ID>/`. Entrega al QA los comandos para que vea la ejecución él mismo (el navegador se abre: `headless: false`):
    ```bash
-   cd Automation
-   python3 -m http.server <puerto> -d .mock/<ID> &      # levanta el mock
-   BASE_URL=http://localhost:<puerto> DB_PATH=tests/resources/data/registros.dev.db HU=<ID> npm run test:hu
-   kill %1                                              # apaga el mock
+   cd Automation && HU=<ID> npm run test:mock                       # toda la HU
+   HU=<ID> TAGS="@TC-<ID>-NNN" npm run test:mock                    # un caso
    ```
    **No borres nada hasta que el QA confirme.** Con su confirmación: **limpieza obligatoria**: detén cualquier servidor del mock, borra `Automation/.mock/<ID>/`, `.features-gen/`, `test-results/`, `playwright-report/` y `reports/` de esa ejecución, y confirma con `ls` que no quedó nada.
 6. En `automation-impl.md` marca esos casos como **"validado contra mock — pendiente app real"**. Casos que dependen del backend real (correo enviado, hash en BD, datos de servicios externos) quedan **pendientes**, no se simulan como aprobados. Cuando exista la URL, `qa-healer` re-ejecuta contra la app real y ajusta localizadores.
