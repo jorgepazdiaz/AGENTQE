@@ -7,9 +7,9 @@
 Destinos (GENERADOS, no editar a mano):
   copilot -> .github/agents/*.agent.md, .github/instructions/*.instructions.md,
              .github/prompts/*.prompt.md, .github/copilot-instructions.md
-  claude  -> .claude/agents/*.md, CLAUDE.md
+  claude  -> .claude/agents/*.md, .claude/skills/*/SKILL.md, CLAUDE.md
 
-Fuente: agents/*.md (frontmatter: name, description, tools) y context/*.md (frontmatter: load: always|manual).
+Fuente: skills/*/SKILL.md (Copilot las usa vía prompts), agents/*.md (frontmatter: name, description, tools) y context/*.md (frontmatter: load: always|manual).
 """
 import argparse, re, sys
 from pathlib import Path
@@ -23,7 +23,7 @@ except Exception:
 ROOT = Path(__file__).resolve().parent.parent
 MARK = "<!-- GENERADO por tools/sync_agents.py - editar agents/ o context/, no este archivo -->"
 # Herramientas (nombres de la fuente) -> Copilot. Ajustar si tu versión de Copilot usa otros nombres.
-COPILOT_TOOLS = {"Read": "codebase", "Grep": "search", "Glob": "search", "Write": "editFiles", "Bash": "runCommands"}
+COPILOT_TOOLS = {"Edit": "editFiles", "Read": "codebase", "Grep": "search", "Glob": "search", "Write": "editFiles", "Bash": "runCommands"}
 
 PROMPTS = {  # nombre -> (agente | None, descripción, instrucción)
     "analizar-hu": ("hu-analyst", "Analiza una HU (historial primero), ambigüedades, CA propuestos y preguntas al PO",
@@ -39,6 +39,16 @@ PROMPTS = {  # nombre -> (agente | None, descripción, instrucción)
                    "Revisa la etapa ${input:etapa:qa-plan o test-cases} de ${input:id:HU-001}."),
     "disenar-casos": ("test-case-designer", "Diseña casos y data (catálogo primero; EP, BVA, estados, pairwise)",
                       "Diseña los casos de prueba y la data de ${input:id:HU-001}."),
+    "refinar-casos": ("test-case-refiner", "Revisa contigo los casos: diferencias, dónde corregir, aplica y pide aprobación",
+                      "Revisemos los casos de ${input:id:HU-001}. Pregúntame qué casos tienen diferencias y dónde modificar."),
+    "automatizacion": ("automation-strategist", "Propone qué casos son manuales y cuáles automatizados",
+                       "Propón qué casos aprobados de ${input:id:HU-001} se ejecutan manualmente y cuáles se automatizan."),
+    "automatizar-web": ("qa-automation", "Automatiza casos web (UI/E2E) en el framework Playwright",
+                        "Automatiza los casos web aceptados de ${input:id:HU-001} siguiendo `skills/automation-web/SKILL.md`."),
+    "automatizar-api": ("qa-automation", "Automatiza casos de API en el framework Playwright",
+                        "Automatiza los casos de API aceptados de ${input:id:HU-001} siguiendo `skills/automation-api/SKILL.md`."),
+    "autocorregir-scripts": ("qa-healer", "Ejecuta y autocorrige scripts Playwright rotos por cambios en la app",
+                             "Ejecuta los scripts de ${input:id:HU-001} y corrige los que fallen por cambios en la aplicación."),
     "publicar-xray": ("xray-publisher", "Publica en Xray los casos aprobados (Manual o Gherkin)",
                       "Publica en Xray los casos aprobados de ${input:id:HU-001}. Pregúntame el formato."),
     "flujo-completo": (None, "Flujo completo: análisis → spec → revisión → plan QA",
@@ -73,7 +83,7 @@ def always_context():
 
 GUIDE = """Proyecto de análisis de HU para QA. Responde siempre en español.
 
-- Flujo: HU → `hu-analyst` → `spec-writer` → `spec-reviewer` → `qa-strategist` → `qa-reviewer` → `test-case-designer` → `qa-reviewer` → `xray-publisher`, con aprobación humana entre etapas (`history.py approve`). Detalle en `context/workflow.md`.
+- Flujo: HU → `hu-analyst` → `spec-writer` → `spec-reviewer` → `qa-strategist` → `qa-reviewer` → `test-case-designer` → `qa-reviewer` → `test-case-refiner` → `automation-strategist` → `qa-automation` (→ `qa-healer` si fallan) → `xray-publisher`, con aprobación humana entre etapas (`history.py approve`). Detalle en `context/workflow.md`.
 - Nunca apruebes en nombre del humano ni uses `--apply` al publicar sin su confirmación.
 - Traer HU de Jira/Azure DevOps: `python3 tools/fetch_hu.py <ID>` (credenciales en `.env`; **nunca** leas, imprimas ni pegues `.env`).
 - **Antes de analizar** una HU: `python3 tools/history.py lookup backlog/<ID>.md` y sigue `context/token-policy.md`.
@@ -98,7 +108,16 @@ def copilot():
     write(gh / "copilot-instructions.md", f"{MARK}\n# Instrucciones del repositorio (AIQE)\n\n{GUIDE}- Prompts: {cmds}.\n")
 
 
+def skills():
+    for f in sorted((ROOT / "skills").glob("*/SKILL.md")):
+        yield f.parent.name, f.read_text(encoding="utf-8")
+
+
 def claude():
+    for name, text in skills():
+        fm, body = split_fm(text)
+        head = "\n".join(f"{k}: {v}" for k, v in fm.items())
+        write(ROOT / ".claude" / "skills" / name / "SKILL.md", f"---\n{head}\n---\n{MARK}\n{body}")
     for fm, body in agents():
         head = "\n".join(f"{k}: {v}" for k, v in fm.items())
         write(ROOT / ".claude" / "agents" / f"{fm['name']}.md", f"---\n{head}\n---\n{MARK}\n{body}")

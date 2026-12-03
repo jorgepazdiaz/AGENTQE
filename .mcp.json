@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "playwright-test": {
+      "command": "sh",
+      "args": ["-c", "cd \"${AUTOMATION_REPO:-Automation}\" && npx playwright run-test-mcp-server"]
+    }
+  }
+}

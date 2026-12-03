@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframes HU-XXX</title>
+<!--
+  Plantilla de spec-writer. Reglas:
+  - UN solo archivo autocontenido: sin CDN, fuentes externas, imágenes ni red. Se abre con doble clic.
+  - Baja fidelidad: escala de grises, cajas punteadas para logos/imágenes. Nada de marca inventada.
+  - Una <section class="screen" id="..."> por pantalla de screens.md (mismos nombres P1, P2...).
+  - Navegación por #hash (barra superior + enlaces/botones del flujo).
+  - Conmutadores "Estado:" (chips) para mostrar errores, vacíos y variantes de los CA.
+  - Mensajes iguales a requirements.md; los pendientes llevan [S12] u otro [SUPUESTO].
+  - Pie de cada pantalla con sus REQ. Datos ficticios (sin datos personales reales).
+  - Controles reales y accesibles: <button>, <a href>, <label> + <input>.
+-->
+<style>
+:root{--ink:#1C1C1A;--muted:#55554F;--line:#8A8A84;--bg:#F4F4F2;--card:#FFFFFF;--err:#8A1C12;--errbg:#FDECEA;--errline:#B42318}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.bar{position:sticky;top:0;background:var(--ink);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px}
+.bar a{color:#fff;border:1px solid #fff;border-radius:16px;padding:4px 12px;text-decoration:none;font-size:13px}
+.bar a[aria-current="page"]{background:#fff;color:var(--ink)}
+.screen{display:none}.screen.on{display:block}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px}
+.states{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.chip{min-height:32px;padding:4px 12px;border-radius:16px;border:1px solid var(--line);background:#fff;font:inherit;font-size:12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:24px}
+.alert{border:2px solid var(--errline);background:var(--errbg);color:var(--err);border-radius:6px;padding:12px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 28px;border-radius:6px;background:var(--ink);color:#fff;border:0;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.req{font-size:12px;color:var(--muted);margin-top:24px}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Pantallas">
+  <strong>HU-XXX · Wireframes</strong>
+  <a href="#p1">P1 · Pantalla</a>
+</nav>
+
+<section id="p1" class="screen" aria-label="P1">
+  <div class="wrap">
+    <div class="states"><span>Estado:</span>
+      <button class="chip" data-g="p1" data-v="ok">Normal</button>
+      <button class="chip" data-g="p1" data-v="error">Error</button>
+    </div>
+    <form class="box" onsubmit="location.hash='p1';return false">
+      <label for="campo">Campo</label>
+      <input id="campo" style="width:100%;min-height:44px">
+      <div class="alert" role="alert" data-show="p1:error">Mensaje de error (REQ-n) [S12]</div>
+      <p><button class="btn" type="submit">Acción</button></p>
+    </form>
+    <p class="req">P1 · REQ-1</p>
+  </div>
+</section>
+
+<script>
+var st = { p1: 'ok' };
+function render() {
+  document.querySelectorAll('[data-show]').forEach(function (el) {
+    var p = el.getAttribute('data-show').split(':'); el.hidden = st[p[0]] !== p[1];
+  });
+  document.querySelectorAll('.chip[data-g]').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(st[b.dataset.g] === b.dataset.v));
+  });
+}
+function route() {
+  var id = (location.hash || '#p1').slice(1);
+  if (!document.getElementById(id)) id = 'p1';
+  document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
+  document.querySelectorAll('.bar a').forEach(function (a) {
+    if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.chip[data-g]'); if (b) { st[b.dataset.g] = b.dataset.v; render(); }
+});
+window.addEventListener('hashchange', route);
+render(); route();
+</script>
+</body>
+</html>

@@ -32,6 +32,10 @@ Sin ese paso, Claude Code y Copilot siguen usando la versión anterior.
 | 4 | `qa-strategist` | `agents/qa-strategist.md` | spec completa, HU, `qa-standards.md` | `specs/<ID>/qa-strategy.md` | `gate --for qa-plan` (spec aprobada por humano) |
 | 5 | `qa-reviewer` | `agents/qa-reviewer.md` | `qa-strategy.md` o `cases.json` | `specs/<ID>/qa-review.md` o `testcases/<ID>/review.md` | — |
 | 6 | `test-case-designer` | `agents/test-case-designer.md` | estrategia, catálogo (local + Xray), `qa-standards.md` | `testcases/<ID>/cases.json` | `gate --for test-cases` (plan aprobado) |
+| 6b | `test-case-refiner` | `agents/test-case-refiner.md` | `cases.json`, `cases.md`, respuestas del QA | `cases.json`, `cases.md`, `refinement.md` | — (al final, aprobación humana de `test-cases`) |
+| 6c | `automation-strategist` | `agents/automation-strategist.md` | `cases.json`, `qa-strategy.md`, `api.yaml` | `testcases/<ID>/automation.md` | `gate --for publish` |
+| 6d | `qa-automation` | `agents/qa-automation.md` + `skills/automation-web`, `skills/automation-api` | `automation.md`, `context/automation.md`, app vía MCP o mock | `Automation/tests/**`, `Automation/flujos.md`, `automation-impl.md` | `gate --for publish` + propuesta aceptada |
+| 6e | `qa-healer` | `agents/qa-healer.md` | scripts, app vía MCP | `Automation/tests/**`, `healing.md` | — |
 | 7 | `xray-publisher` | `agents/xray-publisher.md` | `cases.json` aprobado | Xray/Jira, `testcases/<ID>/published.json` | `gate --for publish` (casos aprobados) |
 
 Cada archivo de agente tiene dos partes:
@@ -101,6 +105,17 @@ Hoy: `always` = product, structure, tech, token-policy, workflow. `manual` = hu-
 
 **Cambiar el idioma de los casos de Gherkin**: `context/qa-standards.md` (sección Gherkin) y, para la publicación, la opción `--lang` de `tools/testcases.py`.
 
+**Cambiar cómo se automatiza**
+| Quiero… | Edito |
+|---|---|
+| Reglas web (POM, localizadores, flows, modo mock) | `skills/automation-web/SKILL.md` |
+| Reglas API (clientes, contrato, evidencia) | `skills/automation-api/SKILL.md` |
+| Ruta del framework, estructura por flujos, tags, scripts | `context/automation.md` (y `Automation/README.md`) |
+| Criterios manual vs automatizado o niveles permitidos | `agents/automation-strategist.md` |
+| Qué hace el healer ante cada tipo de falla | `agents/qa-healer.md` |
+| Herramientas del MCP que puede usar un agente | `tools:` del frontmatter (`mcp__playwright-test__*`) |
+Luego `python3 tools/sync_agents.py` (copia las skills a `.claude/skills/`).
+
 ## 5. Cuidados
 
 - Un agente nunca debe aprobar por el humano ni publicar con `--apply` sin su confirmación. Esas reglas están en `agents/xray-publisher.md`, `qa-reviewer.md` y `CLAUDE.md`; no las quites.
@@ -108,3 +123,5 @@ Hoy: `always` = product, structure, tech, token-policy, workflow. `manual` = hu-
 - Las aprobaciones caducan si cambia la HU o el artefacto aprobado. Tras modificar agentes o plantillas, las HU en curso pueden necesitar revisión y aprobación nuevas.
 - Si cambias nombres de archivos de salida (`requirements.md`, `cases.json`…), actualiza también `tools/history.py` y `tools/testcases.py`, que los buscan por nombre.
 - No pegues ni leas `.env`.
+- `automation-strategist` no debe proponer nivel Unit: desde QA solo se automatiza API y UI/E2E.
+- El modo mock nunca reemplaza la validación contra la app real: los casos quedan "pendiente app real" y el mock solo se borra cuando el QA confirma.

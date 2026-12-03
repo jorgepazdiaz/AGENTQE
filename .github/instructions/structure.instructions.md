@@ -11,10 +11,10 @@ agents/                  Agentes (FUENTE ÚNICA, editables): hu-analyst, spec-wr
 context/                 Contexto persistente: producto, flujo, políticas, criterios, estándares
 backlog/                 HU de entrada (manuales o traídas con fetch_hu.py). ID = nombre de archivo
 history/<HU-ID>/         Caché: meta.json, vNNN.hu.md, vNNN.analysis.md (+ preguntas/respuestas PO)
-specs/<HU-ID>/           requirements · design · tasks · review · qa-strategy · qa-review (se generan)
-testcases/<HU-ID>/       cases.json · review.md · published.json (casos y data; se generan)
-templates/               Plantillas de HU, análisis, spec y plan QA
-tools/                   history.py · fetch_hu.py · testcases.py · techniques.py · net.py · sync_agents.py · env.py
+specs/<HU-ID>/           requirements · design · tasks · api.yaml · screens.md · wireframes.html · review · qa-strategy · qa-review (se generan)
+testcases/<HU-ID>/       cases.json · cases.md (vista generada) · review.md · published.json (casos y data; se generan)
+templates/               Plantillas de HU, análisis, spec (incl. contrato API y pantallas) y plan QA
+tools/                   history.py · fetch_hu.py · push_hu.py · testcases.py · techniques.py · net.py · sync_agents.py · env.py
 tests/                   Pruebas de las herramientas
 .env / .env.example      Credenciales Jira / Azure DevOps (solo .env.example se versiona)
 .github/, .claude/, CLAUDE.md   GENERADOS por tools/sync_agents.py (Copilot y Claude Code)
