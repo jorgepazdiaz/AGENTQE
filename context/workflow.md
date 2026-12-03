@@ -13,7 +13,11 @@ HU (backlog/) ─► [1 hu-analyst] ─► ¿READY y sin preguntas bloqueantes? 
                                                                 │
                  [4 qa-strategist] ─► [5 qa-reviewer: qa-plan] ─► 👤 APRUEBA qa-plan
                                                                 │
-        catálogo Xray/local ─► [6 test-case-designer] ─► [5 qa-reviewer: test-cases] ─► 👤 APRUEBA test-cases
+        catálogo Xray/local ─► [6 test-case-designer] ─► [5 qa-reviewer: test-cases]
+                                                                │
+              [6b test-case-refiner] (👤 indica diferencias ⇄ ajustes) ─► 👤 APRUEBA test-cases
+                                                                │
+                 [6c automation-strategist] (manual vs automatizado) ─► 👤 acepta propuesta
                                                                 │
                                          [7 xray-publisher] (simulación → 👤 confirma → --apply) ─► Xray/Jira
 ```
@@ -35,6 +39,7 @@ Todos entran en la revisión y en la aprobación de la etapa `spec`: si cambian,
 | `spec` | análisis READY y 0 preguntas bloqueantes | `specs/<ID>/{requirements,design,tasks}.md`, `api.yaml`, `screens.md` y `wireframes.html` si aplican, `review.md` |
 | `qa-plan` | `spec` aprobada y vigente | `specs/<ID>/qa-strategy.md`, `qa-review.md` |
 | `test-cases` | `qa-plan` aprobada y vigente | `testcases/<ID>/cases.json`, `cases.md`, `review.md` |
+| (automatización) | `test-cases` aprobada y vigente (`gate --for publish`) | `testcases/<ID>/automation.md` (propuesta, no se aprueba formalmente) |
 | `publish` | `test-cases` aprobada y vigente | claves en Xray (`testcases/<ID>/published.json`) |
 
 **Una aprobación caduca** si cambia la HU o cambia el artefacto aprobado: hay que revisar y aprobar de nuevo. Eso impide publicar casos distintos a los que el QA revisó.
@@ -44,5 +49,7 @@ Todos entran en la revisión y en la aprobación de la etapa `spec`: si cambian,
 - "Genera la spec" → `spec-writer` · "Revisa la spec" → `spec-reviewer`
 - "Define la estrategia de QA" → `qa-strategist` · "Revisa el plan de QA" → `qa-reviewer` (qa-plan)
 - "Diseña los casos y la data" → `test-case-designer` · "Revisa los casos" → `qa-reviewer` (test-cases)
+- "Ajustemos los casos" → `test-case-refiner` (pregunta casos con diferencias, dónde corregir y pide aprobación)
+- "¿Qué automatizamos?" → `automation-strategist` (genera `testcases/<ID>/automation.md`)
 - "Publica los casos en Xray" → `xray-publisher` (pregunta formato Manual/Gherkin)
 - Los agentes nunca aprueban por el humano ni publican sin su confirmación.
