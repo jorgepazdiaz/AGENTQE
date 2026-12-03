@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "playwright-test": {
+      "type": "stdio",
+      "command": "sh",
+      "args": ["-c", "cd \"${AUTOMATION_REPO:-${workspaceFolder}/Automation}\" && npx playwright run-test-mcp-server"]
+    }
+  }
+}

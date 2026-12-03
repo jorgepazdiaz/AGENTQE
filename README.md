@@ -1,22 +1,27 @@
 # AIQE · Agente de análisis de HU para Calidad
 
 Proyecto propio y personalizable (inspirado en la organización por specs/steering, pero **sin depender de ningún framework**) para:
-traer HU desde Jira / Azure DevOps → analizarlas → proponer CA y preguntas al PO → especificar → revisar → planificar QA.
+traer HU desde Jira / Azure DevOps → analizarlas → proponer CA y preguntas al PO → especificar → revisar → planificar QA → diseñar y refinar casos → decidir manual/automatizado → automatizar (Playwright web y API) → publicar en Xray.
 Un historial local evita gastar tokens repitiendo análisis y preguntas.
 
 ## Estructura
 ```
 agents/        Agentes (fuente única, editables): hu-analyst · spec-writer · spec-reviewer · qa-strategist ·
-               qa-reviewer · test-case-designer · xray-publisher
+               qa-reviewer · test-case-designer · test-case-refiner · automation-strategist · qa-automation ·
+               qa-healer · xray-publisher
+skills/        Skills de automatización: automation-web (UI/E2E) · automation-api (API)
 context/       Contexto: producto, flujo, política de tokens, criterios de HU, estándares QA
 backlog/       HU de entrada (manuales o traídas con fetch_hu.py)
 history/       Caché por HU: versiones, análisis, preguntas y respuestas del PO
 specs/         Salidas por HU: requirements · design · tasks · review · qa-strategy · qa-review
-testcases/     Casos y data por HU: cases.json · review.md · published.json
+testcases/     Casos y data por HU: cases.json · cases.md · review.md · refinement.md · automation.md ·
+               automation-impl.md · healing.md · published.json
+Automation/    Framework Playwright + BDD + POM por flujos (base: Proyecto-POM); ver Automation/README.md
 templates/     Plantillas editables
 tools/         history.py · fetch_hu.py · push_hu.py · testcases.py · techniques.py · net.py · sync_agents.py · env.py
 .env           Tokens de Jira / Azure DevOps (NO versionado; plantilla: .env.example)
 .github/ .claude/ CLAUDE.md   Generados para Copilot y Claude Code
+.mcp.json · .vscode/mcp.json  MCP de Playwright (playwright-test) para Claude Code y Copilot
 ```
 
 ## Puesta en marcha
@@ -54,7 +59,11 @@ Un proyecto Jira cuyo prefijo sea `ADO` es ambiguo: usa `--source jira`.
 | 4 | `qa-strategist` | Estrategia y plan de pruebas (riesgos, niveles, técnicas, actividades) | |
 | 5 | `qa-reviewer` | Revisa plan (`qa-plan`) o casos (`test-cases`) | 👤 `approve <ID> qa-plan` |
 | 6 | `test-case-designer` | Consulta catálogo (local + Xray), elige técnica, genera casos y data | |
-| 5 | `qa-reviewer` | Revisa los casos | 👤 `approve <ID> test-cases` |
+| 5 | `qa-reviewer` | Revisa los casos | |
+| 6b | `test-case-refiner` | Pregunta qué casos tienen diferencias y dónde corregir, aplica, valida y registra en `refinement.md` | 👤 `approve <ID> test-cases` |
+| 6c | `automation-strategist` | Propone por caso Manual / Automatizar (nivel **API** o **UI/E2E**; el nivel Unit no lo hace QA) y flujo → `automation.md` | 👤 acepta la propuesta |
+| 6d | `qa-automation` | Automatiza en `Automation/` con el MCP de Playwright y la skill `automation-web` o `automation-api`; sin URL, **modo mock** | 👤 autoriza ejecuciones |
+| 6e | `qa-healer` | Si un script falla por cambios en la app, diagnostica con el MCP y lo corrige; separa defectos reales → `healing.md` | |
 | 7 | `xray-publisher` | Simula → el QA confirma → publica en Xray como Manual o Gherkin y vincula a la HU | 👤 confirma `--apply` |
 
 ```bash
@@ -85,6 +94,19 @@ python3 tools/testcases.py publish NOVUS-143 --format gherkin --apply
 ```
 El formato lo elige el QA al publicar. Cada caso se guarda con `given/when/then`, por lo que sirve para ambos. Es idempotente (etiqueta `AIQE-<id>`), solo crea casos con `reuse.decision = new`, y vincula los casos a la HU con el enlace de Xray.
 
+## Automatización (Playwright)
+`Automation/` es una copia lista del framework base (Playwright + playwright-bdd + POM), organizada **por flujos de negocio** y trazada a la HU con tags (`@APQ-2 @TC-APQ-2-001 @autenticacion @web`). Detalle y convenciones: [Automation/README.md](Automation/README.md) y [context/automation.md](context/automation.md).
+```bash
+cd Automation && npm install && npx playwright install    # una vez
+cp .env.example .env.dev                                  # BASE_URL, DB_PATH, API_BASE_URL (no se versiona)
+HU=APQ-2 npm run test:hu        # una HU      · FLUJO=autenticacion npm run test:flujo
+npm run test:web | test:api | test:smoke | test:regresion · npm run test:reporte   # reporte Cucumber HTML
+```
+- **Web vs API**: `features/<flujo>/*.feature` (`@web`, usa `page`) y `*.api.feature` (`@api`, usa `request`, sin navegador). Los tags `@<flujo> @web|@api` van en la línea `Feature`.
+- **MCP de Playwright** (`.mcp.json`): `qa-automation` recorre la app para tomar localizadores reales y `qa-healer` depura. Aprobarlo en `/mcp` de Claude Code (o en VS Code para Copilot).
+- **Modo mock** (sin URL): el agente genera un mock temporal desde `wireframes.html` en `Automation/.mock/<ID>/`, automatiza y ejecuta contra él, **te deja los comandos para verlo** y lo borra solo cuando confirmas. Los casos quedan "validado contra mock — pendiente app real".
+- **Ruta alternativa** del framework: exporta `AUTOMATION_REPO=<ruta>` antes de abrir el cliente.
+
 ## Historial
 ```bash
 python3 tools/history.py lookup backlog/HU-001.md   # NEW | HIT | CHANGED
@@ -105,6 +127,8 @@ python3 -m unittest discover -s tests
 | Dominio / glosario | `context/product.md` | `sync_agents.py` |
 | Flujo y compuertas | `context/workflow.md`, `history.py` (`cmd_gate`) | `sync_agents.py` |
 | Formato de salidas | `templates/` | — |
+| Skills de automatización (web/API) | `skills/<nombre>/SKILL.md` | `sync_agents.py` |
+| Convenciones del framework de automatización | `context/automation.md` | `sync_agents.py` |
 | Prompts `/…` de Copilot | `PROMPTS` en `tools/sync_agents.py` | `sync_agents.py` |
 | Nombres de herramientas Copilot | `COPILOT_TOOLS` en `tools/sync_agents.py` | `sync_agents.py` |
 

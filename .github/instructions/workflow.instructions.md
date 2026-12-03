@@ -20,6 +20,10 @@ HU (backlog/) ─► [1 hu-analyst] ─► ¿READY y sin preguntas bloqueantes? 
                                                                 │
                  [6c automation-strategist] (manual vs automatizado) ─► 👤 acepta propuesta
                                                                 │
+          [6d qa-automation] (MCP Playwright + skill automation-web | automation-api) ─► framework Playwright
+                                                                │  falla por cambios en la app
+                                      [6e qa-healer] (MCP: diagnostica y autocorrige, separa defectos)
+                                                                │
                                          [7 xray-publisher] (simulación → 👤 confirma → --apply) ─► Xray/Jira
 ```
 👤 = aprobación humana registrada con `python3 tools/history.py approve <ID> <etapa> --by <nombre>`.
@@ -52,5 +56,7 @@ Todos entran en la revisión y en la aprobación de la etapa `spec`: si cambian,
 - "Diseña los casos y la data" → `test-case-designer` · "Revisa los casos" → `qa-reviewer` (test-cases)
 - "Ajustemos los casos" → `test-case-refiner` (pregunta casos con diferencias, dónde corregir y pide aprobación)
 - "¿Qué automatizamos?" → `automation-strategist` (genera `testcases/<ID>/automation.md`)
+- "Automatiza los casos" → `qa-automation` (pregunta web/api; framework en `context/automation.md`)
+- "Corrige los scripts que fallan" → `qa-healer` (`testcases/<ID>/healing.md`)
 - "Publica los casos en Xray" → `xray-publisher` (pregunta formato Manual/Gherkin)
 - Los agentes nunca aprueban por el humano ni publican sin su confirmación.

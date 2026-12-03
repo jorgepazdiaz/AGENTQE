@@ -1,0 +1,32 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+/reports/json/
+/reports/html-report/
+
+# playwright-bdd generated specs
+/.features-gen/
+
+# Playwright MCP debug artifacts
+/.playwright-mcp/
+
+# Overrides locales de variables de entorno (no versionar)
+/.env
+/.env.local
+/.env.*.local
+
+# Base de datos SQLite generada/sembrada en runtime por ambiente
+/tests/resources/data/*.db
+
+# Ambientes reales (usa .env.example como plantilla)
+/.env.dev
+/.env.qa
+/.env.prod
+
+# Mocks temporales de la app (modo mock de qa-automation)
+/.mock/
