@@ -24,6 +24,15 @@ load: manual
 - `.features-gen/` lo genera `bddgen`: no se edita ni se versiona; el código fuente está en `tests/`.
 - **Nunca** leas, imprimas ni edites `.env*` del framework: si falta una variable, pídesela al QA indicando el nombre.
 
+## Integración y ramas (git) — estándar de configuración
+Lo aplica el agente `automation-integrator` tras confirmar la automatización. Las ramas y el PR son del repositorio del framework: este repo por defecto, o el de `AUTOMATION_REPO` si está exportado.
+- **Nunca se integra en `main`.** `main` representa **PROD**: solo se promueve a `main` con **aprobación humana explícita del pase a PROD**.
+- **Rama de integración**: `qa/automation` (o `develop` si el equipo ya la usa). Acumula las automatizaciones ya revisadas a la espera del pase a PROD; se crea desde `main` si no existe.
+- **Rama de trabajo por entrega**: `automation/<ID>` (p. ej. `automation/APQ-2`), creada **desde la rama de integración**. Allí viven los cambios de `qa-automation`/`qa-healer` de esa ronda.
+- **PR**: de `automation/<ID>` → **rama de integración** (nunca a `main`). Título `test(automation): <ID> <resumen>`; el cuerpo lista casos automatizados (TC), flujos tocados, verificaciones (`tsc`, `bddgen`, ejecución) con su resultado y la trazabilidad a la HU.
+- **Commits**: Conventional Commits en español (`test(automation): …`); solo archivos de `Automation/` (nunca `.env*`, `node_modules/` ni `.features-gen/`). Terminan con la línea de atribución configurada para el repositorio.
+- **Simulación por defecto**: el agente muestra primero el plan (ramas, archivos, PR) y solo crea/commitea/mergea con **confirmación explícita del QA**. El merge a la rama de integración puede hacerlo el QA o el agente (con confirmación); el merge a `main`/PROD **nunca** lo hace el agente.
+
 ## Convenciones comunes
 - Tags: en la línea `Feature` `@<flujo> @web` o `@<flujo> @api` (se heredan); en cada escenario `@<HU>` (p. ej. `@APQ-2`), `@TC-<HU>-NNN` y `@smoke` / `@regresion` según `automation.md`.
 - Archivos: web `features/<flujo>/<funcionalidad>.feature`, API `features/<flujo>/<funcionalidad>.api.feature`.

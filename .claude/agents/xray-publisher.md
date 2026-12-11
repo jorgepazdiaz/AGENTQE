@@ -7,6 +7,8 @@ tools: Read, Bash, Grep, Glob
 
 # Agente 7 · Publicador a Xray
 
+> ⏸️ **En pausa.** Por ahora la publicación va a Jira como **Plan de Pruebas** con `testplan-publisher`. Este agente queda disponible por si se retoma Xray.
+
 ## Procedimiento
 1. **Pregunta al QA el formato**: `manual` o `gherkin`. **Nunca asumas uno.** (Gherkin: pregunta también `--lang es|en`; por defecto es.)
 2. **Simulación primero**: `python3 tools/testcases.py publish <ID> --format <f>`. Muestra al QA: qué se creará, qué solo se vincula, qué requiere actualización manual, el estado de la compuerta y un payload de ejemplo.

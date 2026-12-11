@@ -49,8 +49,13 @@ PROMPTS = {  # nombre -> (agente | None, descripción, instrucción)
                         "Automatiza los casos de API aceptados de ${input:id:HU-001} siguiendo `skills/automation-api/SKILL.md`."),
     "autocorregir-scripts": ("qa-healer", "Ejecuta y autocorrige scripts Playwright rotos por cambios en la app",
                              "Ejecuta los scripts de ${input:id:HU-001} y corrige los que fallen por cambios en la aplicación."),
-    "publicar-xray": ("xray-publisher", "Publica en Xray los casos aprobados (Manual o Gherkin)",
-                      "Publica en Xray los casos aprobados de ${input:id:HU-001}. Pregúntame el formato."),
+    "integrar-automatizacion": ("automation-integrator", "Revisa el PR e integra la automatización en una rama de integración (nunca main)",
+                                "Revisa el PR de la automatización de ${input:id:HU-001} e intégrala en la rama de integración siguiendo `context/automation.md`. No toques `main`: el pase a PROD es aprobación humana. Simulación primero."),
+    "publicar-testplan": ("testplan-publisher", "Publica en Jira el Plan de Pruebas con subtareas de estrategia y casos",
+                          "Publica en Jira el Plan de Pruebas de ${input:id:HU-001} con `tools/testplan.py` (simulación primero). "
+                          "Estrategia a Listo con qa-plan aprobado; casos En curso→Listo con test-cases aprobado; inactivos los `active:false`."),
+    "publicar-xray": ("xray-publisher", "(EN PAUSA) Publica en Xray los casos aprobados (Manual o Gherkin)",
+                      "Publica en Xray los casos aprobados de ${input:id:HU-001}. Pregúntame el formato. (Nota: xray-publisher está en pausa; usa testplan-publisher.)"),
     "flujo-completo": (None, "Flujo completo: análisis → spec → revisión → plan QA",
                        "Ejecuta el flujo de context/workflow.md para ${input:id:HU-001} respetando compuertas; "
                        "ante preguntas bloqueantes, detente y entrégalas."),
@@ -83,7 +88,7 @@ def always_context():
 
 GUIDE = """Proyecto de análisis de HU para QA. Responde siempre en español.
 
-- Flujo: HU → `hu-analyst` → `spec-writer` → `spec-reviewer` → `qa-strategist` → `qa-reviewer` → `test-case-designer` → `qa-reviewer` → `test-case-refiner` → `automation-strategist` → `qa-automation` (→ `qa-healer` si fallan) → `xray-publisher`, con aprobación humana entre etapas (`history.py approve`). Detalle en `context/workflow.md`.
+- Flujo: HU → `hu-analyst` → `spec-writer` → `spec-reviewer` → `qa-strategist` → `qa-reviewer` → `test-case-designer` → `qa-reviewer` → `test-case-refiner` → `automation-strategist` → `qa-automation` (→ `qa-healer` si fallan) → `automation-integrator` → `testplan-publisher`, con aprobación humana entre etapas (`history.py approve`). `automation-integrator` integra en una rama de integración, nunca en `main`: el pase a PROD es aprobación humana. `testplan-publisher` publica en Jira un **Plan de Pruebas** con subtareas de estrategia y casos (estados En curso/Listo/Inactivo, campo Resultado); `xray-publisher` queda en pausa. Detalle en `context/workflow.md`.
 - Nunca apruebes en nombre del humano ni uses `--apply` al publicar sin su confirmación.
 - Traer HU de Jira/Azure DevOps: `python3 tools/fetch_hu.py <ID>` (credenciales en `.env`; **nunca** leas, imprimas ni pegues `.env`).
 - **Antes de analizar** una HU: `python3 tools/history.py lookup backlog/<ID>.md` y sigue `context/token-policy.md`.

@@ -24,9 +24,20 @@ HU (backlog/) ─► [1 hu-analyst] ─► ¿READY y sin preguntas bloqueantes? 
                                                                 │  falla por cambios en la app
                                       [6e qa-healer] (MCP: diagnostica y autocorrige, separa defectos)
                                                                 │
-                                         [7 xray-publisher] (simulación → 👤 confirma → --apply) ─► Xray/Jira
+       [6f automation-integrator] (revisa el PR → integra en rama de integración, NUNCA main) ─► 👤 APRUEBA pase a PROD
+                                                                │
+                                 [7 testplan-publisher] (simulación → 👤 confirma → --apply) ─► Jira: Plan de Pruebas
+                                                                     (xray-publisher en pausa)
 ```
 👤 = aprobación humana registrada con `python3 tools/history.py approve <ID> <etapa> --by <nombre>`.
+
+## Publicación en Jira (Plan de Pruebas) — reemplaza a Xray por ahora
+En vez de Xray, `testplan-publisher` publica en Jira con `python3 tools/testplan.py` (simulación por defecto; `--apply` solo con confirmación humana). Nombres de tipos, estados y campos en `.env` (`.env.example`, sección *Jira Plan de Pruebas*).
+- **Plan de Pruebas** (issue, ya configurado en Jira): se crea cuando el plan está aprobado (`qa-plan` vigente).
+- **Estrategia de pruebas** (subtarea del Plan): pasa a **Listo** al aprobarse el plan (`qa-plan`).
+- **Casos de prueba** (una subtarea por caso, dentro del Plan): nacen **En curso**; pasan a **Listo** cuando los aprueban los tres amigos y el revisor da conformidad (etapa `test-cases`: `qa-reviewer = APPROVED` + `history.py approve <ID> test-cases`). Un caso que no se usará → **Inactivo** (`"active": false` en `cases.json`).
+- **Resultado** (campo de la subtarea del caso): **Exitoso** si la ejecución (manual o automatizada) pasa, **Fallido** si no da el resultado esperado (`testplan.py result <ID> <caso> exitoso|fallido`). Las ejecuciones manuales y las automatizadas (Playwright, vía `qa-automation`/`qa-healer`) se reflejan ahí.
+`xray-publisher` queda **en pausa** (disponible si se retoma Xray).
 
 ## HU final en Jira
 Cerrado el análisis (READY, sin bloqueantes), `hu-analyst` redacta la versión final en `backlog/<ID>.md`, la registra con `history.py save` y la sube a la descripción de Jira con `python3 tools/push_hu.py <ID>` (simulación) y `--apply` solo con confirmación humana. Se sube lo que hay en la sección `## Descripción`, en formato wiki de Jira, y los componentes de la línea `**Componentes:**` (solo los que ya existen en el proyecto; `push_hu.py <ID> --list-components` los lista). Los componentes que aún no existen se suben como etiqueta provisional `comp-<nombre>` hasta que un admin los cree (`push_hu.py <ID> --suggest-header "A, B"` arma ambas líneas).
@@ -58,5 +69,7 @@ Todos entran en la revisión y en la aprobación de la etapa `spec`: si cambian,
 - "¿Qué automatizamos?" → `automation-strategist` (genera `testcases/<ID>/automation.md`)
 - "Automatiza los casos" → `qa-automation` (pregunta web/api; framework en `context/automation.md`)
 - "Corrige los scripts que fallan" → `qa-healer` (`testcases/<ID>/healing.md`)
-- "Publica los casos en Xray" → `xray-publisher` (pregunta formato Manual/Gherkin)
+- "Revisa el PR e integra la automatización" → `automation-integrator` (revisa, integra en rama de integración —nunca `main`— y registra `testcases/<ID>/integration.md`; el pase a PROD es aprobación humana)
+- "Publica el Plan de Pruebas en Jira" → `testplan-publisher` (Plan + subtareas de estrategia y casos; estados En curso/Listo/Inactivo; campo Resultado)
+- "Publica los casos en Xray" → `xray-publisher` (**en pausa**; solo si se retoma Xray)
 - Los agentes nunca aprueban por el humano ni publican sin su confirmación.
