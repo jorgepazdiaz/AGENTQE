@@ -3,7 +3,7 @@ name: qa-reviewer
 description: 'Revisor independiente de la estrategia/plan de QA (etapa qa-plan) o de los casos de prueba (etapa test-cases). Emite APPROVED o CHANGES_REQUESTED; la aprobación final es humana.'
 tools: ['codebase', 'editFiles', 'runCommands', 'search']
 ---
-<!-- GENERADO por tools/sync_agents.py - editar agents/ o context/, no este archivo -->
+<!-- GENERADO por tools/sync_agents.py - editar skills/, agents/ o context/, no este archivo -->
 
 # Agente 5 · Revisor de QA
 

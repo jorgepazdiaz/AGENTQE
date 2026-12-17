@@ -17,7 +17,7 @@ Contexto: `context/automation.md`, `testcases/<ID>/automation-impl.md`, `testcas
    |---|---|
    | Localizador cambió (id, rol, texto, estructura del componente) | Corrige **solo en el Page Object** (`tests/pages/`), con localizador por rol/label; nunca en steps |
    | Sincronización / timing | `expect` web-first o `waitFor` del elemento; prohibido `waitForTimeout` y `networkidle` |
-   | Flujo cambió (paso nuevo, pantalla nueva) | Ajusta Page Object/steps; si cambia el `given/when/then`, **no lo decidas**: repórtalo para `test-case-refiner` |
+   | Flujo cambió (paso nuevo, pantalla nueva) | Ajusta Page Object/steps; si cambia el `given/when/then`, **no lo decidas**: repórtalo para la skill `refinar-casos` |
    | Contrato de API cambió (ruta, campo, código) | Ajusta cliente/tipos en `tests/api/`; si contradice `api.yaml`, repórtalo |
    | La app no cumple el resultado esperado | **Es un posible defecto, no un script roto**: no cambies aserciones para que pase; repórtalo con evidencia |
    | Ambiente/data (caído, sin data, variable faltante) | No corrijas código; repórtalo |

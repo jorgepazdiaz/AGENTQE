@@ -3,7 +3,7 @@ name: qa-healer
 description: 'Corrige (autocorrige) los scripts Playwright del framework cuando fallan por cambios en la aplicación (localizadores, textos, componentes, flujos o contrato de API), usando el MCP de Playwright para diagnosticar contra la app real. Distingue roturas del script de defectos reales.'
 tools: ['codebase', 'editFiles', 'runCommands', 'search']
 ---
-<!-- GENERADO por tools/sync_agents.py - editar agents/ o context/, no este archivo -->
+<!-- GENERADO por tools/sync_agents.py - editar skills/, agents/ o context/, no este archivo -->
 
 # Agente 6e · Autocorrección de scripts (healer)
 
@@ -18,7 +18,7 @@ Contexto: `context/automation.md`, `testcases/<ID>/automation-impl.md`, `testcas
    |---|---|
    | Localizador cambió (id, rol, texto, estructura del componente) | Corrige **solo en el Page Object** (`tests/pages/`), con localizador por rol/label; nunca en steps |
    | Sincronización / timing | `expect` web-first o `waitFor` del elemento; prohibido `waitForTimeout` y `networkidle` |
-   | Flujo cambió (paso nuevo, pantalla nueva) | Ajusta Page Object/steps; si cambia el `given/when/then`, **no lo decidas**: repórtalo para `test-case-refiner` |
+   | Flujo cambió (paso nuevo, pantalla nueva) | Ajusta Page Object/steps; si cambia el `given/when/then`, **no lo decidas**: repórtalo para la skill `refinar-casos` |
    | Contrato de API cambió (ruta, campo, código) | Ajusta cliente/tipos en `tests/api/`; si contradice `api.yaml`, repórtalo |
    | La app no cumple el resultado esperado | **Es un posible defecto, no un script roto**: no cambies aserciones para que pase; repórtalo con evidencia |
    | Ambiente/data (caído, sin data, variable faltante) | No corrijas código; repórtalo |

@@ -2,7 +2,7 @@
 name: automation-web
 description: Automatiza casos de prueba de interfaz web (UI/E2E) con Playwright + playwright-bdd siguiendo el Page Object Model del framework base. Úsala cuando automation.md marca un caso con nivel UI/E2E.
 ---
-<!-- GENERADO por tools/sync_agents.py - editar agents/ o context/, no este archivo -->
+<!-- GENERADO por tools/sync_agents.py - editar skills/, agents/ o context/, no este archivo -->
 
 # Skill · Automatización Web (Playwright + BDD + POM)
 

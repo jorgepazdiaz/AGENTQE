@@ -1,7 +1,7 @@
 ---
 applyTo: "**"
 ---
-<!-- GENERADO por tools/sync_agents.py - editar agents/ o context/, no este archivo -->
+<!-- GENERADO por tools/sync_agents.py - editar skills/, agents/ o context/, no este archivo -->
 
 # Stack y convenciones
 

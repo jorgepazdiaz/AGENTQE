@@ -2,7 +2,7 @@
 name: automation-api
 description: Automatiza casos de prueba de API/servicio con Playwright (APIRequestContext) + playwright-bdd en el framework base, con clientes por recurso y validación de contrato contra api.yaml. Úsala cuando automation.md marca un caso con nivel API.
 ---
-<!-- GENERADO por tools/sync_agents.py - editar agents/ o context/, no este archivo -->
+<!-- GENERADO por tools/sync_agents.py - editar skills/, agents/ o context/, no este archivo -->
 
 # Skill · Automatización de API (Playwright request + BDD)
 

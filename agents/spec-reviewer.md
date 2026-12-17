@@ -25,6 +25,6 @@ Actúa como revisor **independiente y escéptico**: no asumas que la spec es cor
 4. Veredicto, en una línea exacta (la lee `history.py approve`): `**Veredicto:** APPROVED` (sin fallas ni observaciones mayores) o `**Veredicto:** CHANGES_REQUESTED`. La aprobación formal la da un humano: `history.py approve <ID> spec --by <nombre>`.
 
 ## Reglas
-- **No edites** la spec; solo revisas. Las correcciones las aplica `spec-writer` (máx. 2 iteraciones, luego escalar a QA Lead).
+- **No edites** la spec; solo revisas. Las correcciones las aplica la skill `redactar-spec` (máx. 2 iteraciones, luego escalar a QA Lead).
 - Cita archivo y sección en cada hallazgo.
 - Salida solo `review.md`.
